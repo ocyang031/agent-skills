@@ -91,7 +91,7 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 
 - 已存在的文件不覆盖，只补齐缺失的部分。
 
-- 同时写 `.agents/rules/decision-records.md`、`.agents/rules/rule-design.md`、`.agents/rules/memory-system.md`、`.agents/rules/draft-review.md` 与 `.agents/rules/multi-machine.md` 五份首批规则模块（模板见 references/templates.md），AGENTS.md 任务路由中的对应行随模板一起写入。
+- 同时写 `.agents/rules/decision-records.md`、`.agents/rules/rule-design.md`、`.agents/rules/memory-system.md`、`.agents/rules/draft-review.md` 、`.agents/rules/multi-machine.md` 与 `.agents/rules/probe.md` 六份首批规则模块（模板见 references/templates.md），AGENTS.md 任务路由中的对应行随模板一起写入。
 
 - 同时写 `.agents/scripts/extract.py` 抽取脚本（模板见 references/templates.md），供阶段 6 调用。
 
@@ -169,3 +169,5 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 - 1.17.1，2026-11-27，手册 HANDOFF 口径消歧：ONBOARDING.md 第 3 节与第 7 节在 HANDOFF 被他机占用时存在冲突（第 7 节无条件覆盖首行会抹掉第 3 节保护的占用登记），改为分情况处理——空闲或本方任务才更新首行，被占用时不覆盖、只记流水与回执。
 - 1.18.0，2026-11-27，验证层补强（外部评审四缺口核验后落地，ADR-0024）：memory-system 写入节新增写入后回读校验（U+FFFD/乱码模式即停机报人）与长任务分段写流水两条；模板块与方案 §3.2 同步。
 - 1.19.0，2026-11-27，记忆探针机制落地（ADR-0025）：memory-system 新增探针节（植入—冷读—盲评三臂、污染防控四防线、probe 专用目录轮后整删裁决），蒸馏固定排除加探针标记条目；模板块与方案 §3.2 同步。
+- 1.20.0，2026-11-29，探针升格独立模块（ADR-0026）：新增 .agents/rules/probe.md 统管记忆臂与路由臂，memory-system 探针节删除只留指针；台账自 400_Code 迁入 .agents/probes；双表措辞对齐、根 AGENTS 加级联指针与未命中默认行；首批规则模块六份，模板与方案同步。
+- 1.21.0，2026-11-30，记事主体改为部署实例（ADR-0027）：流水目录、adapter 与共享面署名按实例粒度，实例名 = <机器短名>-<agent>（同名合并）；multi-machine 新增署名规范、接入定式折入定实例名；memory-system、根 AGENTS、ONBOARDING 的 <工具名> 改 <实例名>，模板与方案同步。

@@ -173,3 +173,4 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 - 1.21.0，2026-11-30，记事主体改为部署实例（ADR-0027）：流水目录、adapter 与共享面署名按实例粒度，实例名 = <机器短名>-<agent>（同名合并）；multi-machine 新增署名规范、接入定式折入定实例名；memory-system、根 AGENTS、ONBOARDING 的 <工具名> 改 <实例名>，模板与方案同步。
 - 1.22.0，2026-12-01，身份认领与入场必读闸门（ADR-0030、ADR-0031）：adapter 正文首段须声明所属实例与 agent，入场 agent 核对不一致即禁止冒领，同机新 agent 按新实例立户（免克隆与 README 加行）；入场必读六件（根 AGENTS、DESIGN、.agents/AGENTS、multi-machine、HANDOFF、本实例 adapter）读完并在首条流水声明才许写、才许评；multi-machine、ONBOARDING、根 AGENTS 模板与方案同步。
 - 1.23.0，2026-12-01，资产层架构（ADR-0032）：100 升为项目之家（壳、本体、代码、数据同目录分层，Project.md 为项目身份与状态事实源，立项与关闭清单、代码晋升循环）；规则模块 projects.md 新增为第七份首批规则；清单改按项目出、区级清单废除，PROJECTS.md 与 REPOS.md 索引脚本生成；200 区整区撤销、200 号位空置，个人媒体与个人记录移外部资产库（默认不读、指定只读）；400 改为已晋升 git 仓户籍，晋升由人裁定、agent 只推荐与执行，迁移双向登记（仓根 LINEAGE.md 谱系单独成文、进 git 跟踪、公开晋升可拆卸脱离）；templates、operating-rules、acceptance 与方案同步。
+- 1.23.1，2026-12-01，口径纠正（主人指出）：项目内代码在晋升前是普通文件、不是 git 仓库，git 初始化是晋升动作的一部分；projects 块与项目清单覆盖行已按此改正（templates 与方案同步）。

@@ -171,3 +171,4 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 - 1.19.0，2026-11-27，记忆探针机制落地（ADR-0025）：memory-system 新增探针节（植入—冷读—盲评三臂、污染防控四防线、probe 专用目录轮后整删裁决），蒸馏固定排除加探针标记条目；模板块与方案 §3.2 同步。
 - 1.20.0，2026-11-29，探针升格独立模块（ADR-0026）：新增 .agents/rules/probe.md 统管记忆臂与路由臂，memory-system 探针节删除只留指针；台账自 400_Code 迁入 .agents/probes；双表措辞对齐、根 AGENTS 加级联指针与未命中默认行；首批规则模块六份，模板与方案同步。
 - 1.21.0，2026-11-30，记事主体改为部署实例（ADR-0027）：流水目录、adapter 与共享面署名按实例粒度，实例名 = <机器短名>-<agent>（同名合并）；multi-machine 新增署名规范、接入定式折入定实例名；memory-system、根 AGENTS、ONBOARDING 的 <工具名> 改 <实例名>，模板与方案同步。
+- 1.22.0，2026-12-01，身份认领与入场必读闸门（ADR-0030、ADR-0031）：adapter 正文首段须声明所属实例与 agent，入场 agent 核对不一致即禁止冒领，同机新 agent 按新实例立户（免克隆与 README 加行）；入场必读六件（根 AGENTS、DESIGN、.agents/AGENTS、multi-machine、HANDOFF、本实例 adapter）读完并在首条流水声明才许写、才许评；multi-machine、ONBOARDING、根 AGENTS 模板与方案同步。

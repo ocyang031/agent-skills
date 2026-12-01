@@ -169,6 +169,7 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 - 做探针验证（记忆或路由的回路活性外部验证）时，先读 `.agents/rules/probe.md`。
 - 多机共享同一实例或新机接入时，先读 `.agents/rules/multi-machine.md`（技能侧路由见 `.agents/AGENTS.md` 路由表）。
 - 新 agent 接入本工作区时，先读根目录 `ONBOARDING.md`，再按其步骤走。
+- 新实例入场（新机接入或同机新 agent）先过入场必读闸门（ADR-0031）：按 `ONBOARDING.md` §3 清单读完六件并在首条流水逐项声明，未完成前不写入、不作评估性判断；同机新 agent 的身份认领与防冒领见 `.agents/rules/multi-machine.md`（ADR-0030），禁止冒领既有实例的 adapter 与名义。
 - 涉及个人约定、晋升或技能路由时，先读 `.agents/AGENTS.md`。
 ```
 
@@ -514,6 +515,7 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 - 流水分写：流水按 .agents/memory/<实例名>/ 分目录，各实例只写自己目录；根 MEMORY.md 只追加条目与标注（沿用记忆系统的取代/纠错标注口径）；两边同日追加产生合并冲突时保留双方条目、按时间顺序排列，不删对方内容。
 - 路径表加行：根 README 路径映射表一机一行（机器逻辑名＋主路径）；新机器接入时只加自己一行，不改他行。
 - adapter 本机性：adapter 一实例一份（文件名即实例名）、绑定的是本机路径，只对本机有效；仓库克隆到新机器后，他机的 adapter 按未绑定处理，涉及晋升等出境动作先报人，直至本机补绑。
+- 身份认领（ADR-0030）：每个 adapter 正文首段须含一句声明「本 adapter 属实例 <实例名>（agent：<agent 名>）」。入场 agent 先核对——所读 adapter 声明的 agent 与自己不一致时，该 adapter 不是自己的，禁止采用其身份：不得向他实例的流水目录写入，不得以他实例名义更新 HANDOFF 首行或在共享面署名。发现已误写时立即停手报人，误写内容按记忆系统纠错口径标注来源后迁入本实例目录，不静默改史。
 - 署名规范：共享面署名一律用实例名——HANDOFF「工具」字段、根 MEMORY.md 的追加、跨实例转述；实例自己的流水目录内不逐条署名（目录即署名）。实例名 = <机器短名>-<agent>，两段相同合并一段（如 muse）。
 - 蓝图分发：技能更新照旧走技能发布通道，各机自行更新技能本体；工作区仓库不分发技能正文。
 - 周期任务单点执行：周复核等周期闭环只许一个执行者，执行者（实例名）记入根 README 路径映射表旁注；其余机器不另跑同一闭环，其 adapter 注明缺失的闭环由主执行者代行。
@@ -522,7 +524,7 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 
 **新机接入（加入已存在的实例，不走部署流程）：**
 
-接入方先读仓库根 `ONBOARDING.md`，本定式为其规则正本。
+接入方先读仓库根 `ONBOARDING.md`，本定式为其规则正本。入场必读闸门（ADR-0031）与身份认领（ADR-0030）先行：必读清单（根 `AGENTS.md`、`DESIGN.md`、`.agents/AGENTS.md`、本模块、`HANDOFF.md`、本实例 adapter）按序读完并在首条流水逐项声明，未完成前不得写入工作区、不得对工作区文件作评估性判断；漏读后已下判断的，撤回、补读、重评。
 
 1. 备齐 git 身份与凭据：配置本机 user.name/user.email，确认对正本仓库有读写凭据（克隆与推送都要用）；凭据按本机既有方式保管，不写入仓库任何文件。
 2. 克隆正本仓库，核对本地 HEAD 与远端一致、工作树干净。
@@ -532,6 +534,8 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 6. 技能按需另装：工作区技能正本不随仓库走（.agents/skills/ 被忽略），本机要用的技能从技能发布仓库安装；未发布、本机 harness 不支持或暂缺的，在 adapter 降级注记中列明，涉及那些技能的动作先报人。
 7. 周期自动化不随仓库走：周复核等定时闭环由各 harness 自行安排；本机没有的，在 adapter 注明哪些闭环不自动运行。
 8. 往返验证即接入完成：pull 成功、首条流水写入 .agents/memory/<本实例名>/、commit 并 push 成功、HANDOFF 可读；接入回执报 HEAD、adapter 绑定结果与缺失项。
+
+**同机新 agent 入场（ADR-0030）：** 已接入机器上首次进入工作区的 agent 即新实例，按上方定式立户（定实例名、写自己的 adapter 并含身份声明、建自己的流水目录、过入场必读闸门、往返验证）；仅免除两项已完成项——克隆（仓库已在机上）与 README 路径表加行（路径表按机器计，同机同路径不另加行）。机器上已有他实例的 adapter 时，按「身份认领」条核对，禁止冒领。
 ```
 
 `.agents/rules/probe.md`（探针：回路活性外部验证细则，照抄）：
@@ -598,16 +602,22 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 - 核对：本地 HEAD 与远端 master HEAD 一致、工作树干净（克隆动作在你读到本文件前已完成；若本地与远端不一致或工作树不干净，先停下向人报告，不要在过期副本上开工）。
 - 记下克隆的绝对路径，第 5 节加行与回执都要用。
 
-## 3. 按序读规则
+## 3. 入场必读（闸门，ADR-0031）
+
+以下六件按序读完，才许向工作区写入、才许对工作区文件与做法下评估结论；读完在首条流水（第 7 节）中逐项声明已读。漏读后已下判断的，撤回、补读、重评。
 
 1. 根 `AGENTS.md`（路由入口）
-2. `.agents/AGENTS.md`（约定体系与技能路由）
-3. `.agents/rules/multi-machine.md`（多机共享纪律 + 新机接入定式，正本）
-4. `HANDOFF.md`（看当前任务是否已被别的机器占用；非空且非己方时，先向人报告，不要动同一摊事，也不要覆盖它的首行登记——见第 7 节）
+2. `DESIGN.md`（三层边界、各根文件职责与维护节奏——漏读它最容易拿工作区不存在的义务判错）
+3. `.agents/AGENTS.md`（约定体系与技能路由）
+4. `.agents/rules/multi-machine.md`（多机共享纪律 + 接入定式，正本）
+5. `HANDOFF.md`（看当前任务是否已被别的机器占用；非空且非己方时，先向人报告，不要动同一摊事，也不要覆盖它的首行登记——见第 7 节）
+6. 你自己的 adapter（第 4 节写完后回读确认；同机入场已有 adapter 的，先按第 4 节核对身份）
 
 ## 4. 写你自己的 adapter
 
-- 在 `.agents/adapters/` 新建 `<你的工具名>.md`，逐项绑定：人格文件、工具坑文件、你自有记忆位置（写本机实际路径）。结构可参照同目录已有的 adapter。
+- 在 `.agents/adapters/` 新建 `<你的实例名>.md`（实例名按 multi-machine 署名规范：`<机器短名>-<agent>`，两段同名合并一段），逐项绑定：人格文件、工具坑文件、你自有记忆位置（写本机实际路径）。结构可参照同目录已有的 adapter。
+- adapter 正文首段写明身份声明：「本 adapter 属实例 <实例名>（agent：<agent 名>）」（ADR-0030）。
+- **禁止冒领**：同机已有他实例的 adapter 时，那是别人的接入约定——声明的 agent 与你不一致，就不是你的；不得以其名义写流水、更新 HANDOFF 首行或在共享面署名。你是新实例，按本手册立自己的户（同机入场免克隆与 README 加行，见 multi-machine「同机新 agent 入场」）。
 - 绑不上的目的地写**降级注记**：缺什么、涉及那些目的地的动作先报人，不得假装已绑定。
 
 ## 5. README 路径表加一行
@@ -622,7 +632,7 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 
 ## 7. 往返验证与首批提交
 
-- 在 `.agents/memory/<你的实例名>/<今天日期>.md` 写首条流水（接入记录：实例名、机器、克隆路径、HEAD）。
+- 在 `.agents/memory/<你的实例名>/<今天日期>.md` 写首条流水（接入记录：实例名、机器、克隆路径、HEAD，并逐项声明第 3 节入场必读六件已读完）。
 - `HANDOFF.md` 首行分两种情况：当前任务为「无」或本方任务时，按 `<日期时间> | 工具: <你的实例名> | 当前任务: 无` 更新并注明新机接入完成；被他机占用时**不覆盖首行**（那正是第 3 节要保护的占用登记），接入完成只记入你的流水与回执，HANDOFF 登记待占用结束后再补。
 - 把 adapter、README 加行、首条流水、HANDOFF 更新**一次提交并 push**。push 被拒（远端已前进）先 pull 解冲突再推：双方追加的内容都保留；**禁止强推**。
 - 至此接入完成：pull 得到、流水写得进、push 推得上、HANDOFF 可读，四项缺一不可。

@@ -44,7 +44,7 @@ bash scripts/build-registry.sh
 ```
 
 校验与索引使用同一技能包边界：分组目录递归查找，遇到技能入口后不再把
-包内同名配套文档注册成独立技能。当前为 63 个技能包（含 matt 插件 1.3.2 的 39 个技能）。
+包内同名配套文档注册成独立技能。当前为 64 个技能包（含 matt 插件 1.3.2 的 39 个技能）。
 校验会解析 Frontmatter，拒绝语法错误、重复键、缺失闭合标记和非字符串的
 `name` / `description`；允许合法社区扩展字段，支持 CRLF 和 UTF-8 BOM。
 错误输出只显示路径与位置，不复制源内容。该校验不等于运行环境或技能业务验收。
@@ -62,3 +62,5 @@ bash scripts/build-registry.sh
 ```bash
 bash scripts/deploy-curated-skill.sh check <skill-name> <workspace>/skills
 ```
+
+`out-setup` 已退役；部署、搭建或重建 Oc-Ledger 收口目录使用 [`oc-ledger-deploy`](curated/oc-ledger-deploy/SKILL.md)。

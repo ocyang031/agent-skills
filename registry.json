@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "agent-skills 技能注册表 — 机器可读索引",
-  "updated": "2026-12-07T09:41:42Z",
+  "updated": "2026-12-11T02:00:51Z",
   "skills": [
     {
       "name": "bit-secret-manager",
@@ -362,6 +362,12 @@
       "namespace": "community",
       "description": "Python testing strategies using pytest, TDD methodology, fixtures, mocking, parametrization, and coverage requirements.",
       "path": "community/python-testing/"
+    },
+    {
+      "name": "icm-architect",
+      "namespace": "community",
+      "description": "Design a process, idea or body of knowledge into an ICM (Interpretable Context Methodology) workspace, where folder structure is the agent architecture, or restructure an existing folder, repo or vault into one. Use for \"make this an ICM\", \"ICM this\", \"build me a workspace\", \"structure this for agen",
+      "path": "community/rindig/icm-architect/"
     },
     {
       "name": "self-improving-agent",

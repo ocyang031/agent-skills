@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "agent-skills 技能注册表 — 机器可读索引",
-  "updated": "2026-12-17T01:50:03Z",
+  "updated": "2026-12-17T12:24:19Z",
   "skills": [
     {
       "name": "bit-secret-manager",
@@ -98,6 +98,12 @@
       "namespace": "community",
       "description": "Use when implementing a ticket or feature with Matt-style implement flow. Enforces Ponytail lazy-senior minimalism: smallest complete change, YAGNI, no unrequested abstractions. Prefer this over plain implement when the user wants less code or mentions ponytail / 极简 / yagni.",
       "path": "community/implement-ponytail/"
+    },
+    {
+      "name": "muse-xkit",
+      "namespace": "community",
+      "description": "Read X (Twitter) without an API key or account cookies — read posts, read comments, scrape account timelines, search X in five languages, track X trends and keyword velocity, and pull Chinese-platform hot lists via free public channels (FxEmbed, Nitter instances, optional SearXNG/RSSHub). Use when t",
+      "path": "community/jonnyhlkw/muse-xkit/"
     },
     {
       "name": "ask-matt",

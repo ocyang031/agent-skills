@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "agent-skills 技能注册表 — 机器可读索引",
-  "updated": "2026-12-15T08:46:05Z",
+  "updated": "2026-12-17T01:50:03Z",
   "skills": [
     {
       "name": "bit-secret-manager",
@@ -332,6 +332,12 @@
       "namespace": "community",
       "description": "Writing, exploit: shape raw material into an article, paragraph by paragraph.",
       "path": "community/matt/writing-shape/"
+    },
+    {
+      "name": "h3-prompt-writing",
+      "namespace": "community",
+      "description": "Write MiniMax H3 video generation prompts for T2VA, I2VA, FL2VA, L2VA, and Ref2VA. Use when rewriting multimodal requests into H3 prompt structures, composing integrated_multimodal_description, overall_soundscape, and non_diegetic_music, aligning keyframes, or defining reference labels for images, v",
+      "path": "community/minimax/h3-prompt-writing/"
     },
     {
       "name": "multi-search-engine",

@@ -1,0 +1,5 @@
+name: "fxtwitter_reader"
+title: "Read X/Twitter via FxTwitter"
+description: "Read specific X (Twitter) posts and Articles without login or API keys through the FxTwitter mirror API (api.fxtwitter.com): full text, author, engagement metrics and media. Upstream: daymade/claude-code-skills, twitter-reader."
+category: "Work and knowledge"
+include_in_prompt: false

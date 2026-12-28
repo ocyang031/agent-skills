@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "agent-skills 技能注册表 — 机器可读索引",
-  "updated": "2026-12-28T03:53:14Z",
+  "updated": "2026-12-28T07:05:42Z",
   "skills": [
     {
       "name": "bit-secret-manager",
@@ -38,6 +38,12 @@
       "namespace": "curated",
       "description": "将 Markdown 格式的测试用例批量转换为格式化的 Excel 文件。 优先解析 test-case-generator 生成的 Obsidian 三段式待办，同时兼容旧版 [Px] 四段式。 支持批量扫描目录下所有测试用例文件，自动按模块拼音首字母生成编号（TC-模块缩写-序号）， 输出包含 9 列（用例编号、所属模块、功能点、优先级、用例标题、前置条件、操作步骤、预期结果、执行结果）的带样式 Excel 文件。 当用户需要将 Markdown 测试用例转换为 Excel、批量生成测试用例编号、或处理标准格式的测试用例文件时，应触发此技能。",
       "path": "curated/test-case-md-to-excel/"
+    },
+    {
+      "name": "test-context-registry",
+      "namespace": "curated",
+      "description": "写测试用例时引用项目注册表（账号表+共享步骤库），表外不许猜。触发：生成/修订测试用例、缺陷复现步骤、涉及登录账号与公共操作路径时。负边界：不写业务规则本身，不替代需求分析；表数据按项目本地存放，不进技能不进仓。",
+      "path": "curated/test-context-registry/"
     },
     {
       "name": "test-devdoc-to-prd",

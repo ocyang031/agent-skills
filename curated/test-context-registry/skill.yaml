@@ -1,0 +1,5 @@
+name: "test-context-registry"
+title: "Test context registry: accounts + shared steps"
+description: "Reference project registry tables (test accounts, shared step blocks) when writing test cases; never guess accounts or menu paths. Upstream mechanism: EVO-20261228-01."
+category: "Testing"
+include_in_prompt: false

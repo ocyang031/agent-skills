@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "agent-skills 技能注册表 — 机器可读索引",
-  "updated": "2026-12-22T07:36:07Z",
+  "updated": "2026-12-28T03:53:14Z",
   "skills": [
     {
       "name": "bit-secret-manager",
@@ -368,6 +368,12 @@
       "namespace": "community",
       "description": "AI图像生成与编辑工具，基于Gemini 3 Pro Image。支持文本生成图像、图像编辑、多分辨率输出（1K/2K/4K）。",
       "path": "community/nano-banana-pro/"
+    },
+    {
+      "name": "bro",
+      "namespace": "community",
+      "description": "Restate the last message in plain human language, with no jargon.",
+      "path": "community/poteto/bro/"
     },
     {
       "name": "proactive-agent",

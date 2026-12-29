@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "agent-skills 技能注册表 — 机器可读索引",
-  "updated": "2026-12-29T01:50:38Z",
+  "updated": "2026-12-29T06:46:23Z",
   "skills": [
     {
       "name": "bit-secret-manager",

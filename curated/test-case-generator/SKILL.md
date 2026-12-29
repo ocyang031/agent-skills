@@ -10,7 +10,7 @@ description: |
     - 提到了具体的功能模块，询问"怎么测" / "有什么测试点"
     - 提供了接口文档或流程图，要求生成用例
    - 重构已写用例、拆分多场景用例，或复核用例能否交给他人执行
-  本技能与 test-prd-splitter、tester-pipeline 配合使用效果最佳。
+  本技能可承接 test-devdoc-to-requirements 的测试需求确认稿继续生成用例。
 ---
 
 # Test Case Generator
@@ -99,13 +99,13 @@ description: |
 
 **在开始需求解析之前**，汇总所有 Spec 的共享信息，确保用例生成基于完整的全局视角。
 
-> **注意**：确认与同步工作由 `tester-pipeline` 调度器完成。当通过调度器调用本技能时，Spec 已是定稿状态，直接从 0.1 开始即可。当独立调用本技能时，应先检查 Spec 中是否有未闭环标记，有则停止并提示用户先通过调度器完成确认。
+> **注意**：输入的 Spec 或测试需求确认稿应已定稿。开始前先检查其中是否有未闭环标记，有则停止并提示用户先完成确认。
 
 #### 0.1 识别输入材料类型
 
 **情况 A — 输入是 PRD 精简（推荐）**
 
-PRD 精简是 `test-prd-splitter` 拆分后的产物，其 frontmatter 中的 `specs` 字段记录了所有关联 Spec 的路径和摘要。**优先使用 PRD 精简作为入口**，因为它是唯一知道"有哪些 Spec"的权威来源。
+PRD 精简是需求拆分后的产物（存量格式），其 frontmatter 中的 `specs` 字段记录了所有关联 Spec 的路径和摘要。**优先使用 PRD 精简作为入口**，因为它是唯一知道"有哪些 Spec"的权威来源。
 
 流程：
 1. 读取 PRD 精简的 frontmatter，提取 `specs` 列表
@@ -434,7 +434,7 @@ source: Spec-登录模块.md
 ### 前置检查（Step 0）
 
 - [ ] 多 Spec 项目：已完成共享状态机、共享数据模型、BR/AB 规则、API 端点、AC 的汇总
-- [ ] 所有 Spec 中无"待确认""待补充""需补充""若不支持""若现仅"等未闭环标记（若有，说明确认同步未完成，应通过 tester-pipeline 执行）
+- [ ] 所有 Spec 中无"待确认""待补充""需补充""若不支持""若现仅"等未闭环标记（若有，说明确认同步未完成，应先完成确认）
 
 ### 六维交付闸门：逐条核对，不通过先修再交
 
@@ -463,7 +463,7 @@ source: Spec-登录模块.md
 ### 配合流程
 
 ```
-prd-writer / test-prd-splitter → test-case-generator → test-case-md-to-excel → 测试执行
+test-devdoc-to-requirements → test-case-generator → test-case-md-to-excel → 测试执行
         ↑ 生成需求              ↑ 生成用例                 ↑ 转Excel        ↓ 结果回填
 ```
 

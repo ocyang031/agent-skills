@@ -1,14 +1,8 @@
 {
   "version": 1,
   "description": "agent-skills 技能注册表 — 机器可读索引",
-  "updated": "2026-12-29T06:46:23Z",
+  "updated": "2026-12-29T06:55:53Z",
   "skills": [
-    {
-      "name": "bit-secret-manager",
-      "namespace": "curated",
-      "description": "DISABLED as of 2026-08-31. Do not use for API keys, Tokens, credentials, credential configuration, .env requests, tool authentication, or Bitwarden Secrets Manager access. Never accept secret values in chat.",
-      "path": "curated/bit-secret-manager/"
-    },
     {
       "name": "drawio-skill",
       "namespace": "curated",
@@ -36,7 +30,7 @@
     {
       "name": "test-case-generator",
       "namespace": "curated",
-      "description": "依据 PRD/Spec 或功能描述，生成、重构或评审可交接的功能测试用例（Markdown），面向测试同事、现场实施、产品及用户验收人员。 当用户提到以下任何意图时，务必使用本技能，即使没有明确说出\"测试用例\"字样： - \"为这个功能生成测试用例\" / \"帮我写一份测试用例\" - \"生成测试清单\" / \"帮我做一下测试分析\" - PRD/Spec 完成后需要落地验收标准 - 准备功能测试前需要系统化测试方案 - 提到了具体的功能模块，询问\"怎么测\" / \"有什么测试点\" - 提供了接口文档或流程图，要求生成用例 - 重构已写用例、拆分多场景用例，或复核用例能否交给他人执行 本技能与 test-",
+      "description": "依据 PRD/Spec 或功能描述，生成、重构或评审可交接的功能测试用例（Markdown），面向测试同事、现场实施、产品及用户验收人员。 当用户提到以下任何意图时，务必使用本技能，即使没有明确说出\"测试用例\"字样： - \"为这个功能生成测试用例\" / \"帮我写一份测试用例\" - \"生成测试清单\" / \"帮我做一下测试分析\" - PRD/Spec 完成后需要落地验收标准 - 准备功能测试前需要系统化测试方案 - 提到了具体的功能模块，询问\"怎么测\" / \"有什么测试点\" - 提供了接口文档或流程图，要求生成用例 - 重构已写用例、拆分多场景用例，或复核用例能否交给他人执行 本技能可承接 tes",
       "path": "curated/test-case-generator/"
     },
     {
@@ -52,34 +46,16 @@
       "path": "curated/test-context-registry/"
     },
     {
-      "name": "test-devdoc-to-prd",
-      "namespace": "curated",
-      "description": "将开发视角的PRD文档翻译为测试视角的需求确认文档。 当用户提到\"转测试文档\"、\"PRD转测试需求\"、\"需求确认文档\"、\"生成测试规格\"、\"开发文档翻译\"等意图时触发。 不适用于直接编写测试用例、测试计划或测试报告。",
-      "path": "curated/test-devdoc-to-prd/"
-    },
-    {
       "name": "test-devdoc-to-requirements",
       "namespace": "curated",
       "description": "将开发视角的技术设计文档翻译为业务用户和软件测试人员易于理解、确认和继续拆分的测试需求确认文档。用于开发方案转测试需求、技术设计转业务需求、生成测试需求确认稿、先读懂功能再设计测试等场景；输入通常包含代码调用链、接口、表结构、状态机或实现约束，输出保留 BR/AB/AC、来源、缺口和推断，不直接生成测试用例。",
       "path": "curated/test-devdoc-to-requirements/"
     },
     {
-      "name": "test-prd-splitter",
-      "namespace": "curated",
-      "description": "拆分prd",
-      "path": "curated/test-prd-splitter/"
-    },
-    {
       "name": "test-requirement-questioning",
       "namespace": "curated",
       "description": "从测试视角对需求、PRD、设计方案或功能描述执行三层追问，厘清业务落地、规格架构和测试覆盖，输出可供需求确认与用例设计使用的风险和缺口模板。适用于需求澄清、设计评审、测试分析和“怎么测/有哪些风险”；不直接生成正式测试用例。",
       "path": "curated/test-requirement-questioning/"
-    },
-    {
-      "name": "tester-pipeline",
-      "namespace": "curated",
-      "description": "测试用例全流程调度器。从原始设计文档/PRD 出发，自动调度子技能完成：翻译→拆分→确认→同步→生成用例。 当用户提到\"生成测试用例\"且输入是设计文档或未拆分的 PRD 时触发。 不适用于已有 Spec 且只需生成用例的场景（直接用 test-case-generator）。",
-      "path": "curated/tester-pipeline/"
     },
     {
       "name": "agent-browser",

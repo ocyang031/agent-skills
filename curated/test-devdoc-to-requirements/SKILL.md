@@ -84,4 +84,4 @@ python3 <技能目录>/scripts/validate_requirements_doc.py <输出文件>
 - 不将开发方案中的设计建议自动当成已确认需求；根据措辞和上下文标为事实、约束、🚧或📌。
 - 不机械添加用户故事、KPI、埋点、性能、安全或权限要求；源文档有依据或当前功能必需但缺失时才记录。
 - 不把接口和数据结构全部丢弃；对测试有价值的技术契约进入附录。
-- 不调用 `test-prd-splitter`、`test-case-generator` 或 `tester-pipeline`，除非用户另行明确要求。
+- 不调用 `test-case-generator`，除非用户另行明确要求。

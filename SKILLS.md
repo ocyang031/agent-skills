@@ -6,19 +6,15 @@
 
 | 技能 | 说明 |
 |------|------|
-| bit-secret-manager | DISABLED as of 2026-08-31. Do not use for API keys, Tokens, credentials, credential configuration, .env requests, tool authentication, or Bitwarden Secrets Manager access. Never accept secret values in chat. |
 | drawio-skill | Use when the user requests diagrams, flowcharts, architecture diagrams, ER diagrams, UML / sequence / class diagrams, SysML / MBSE diagrams (block definition, internal block, requirement, parametric), BPMN business process diagrams, swimlane / cross-functional flowcharts, network topology, cloud arc |
 | obsidian | 使用 notesmd-cli 管理 Obsidian Vault 中的笔记、内容搜索、创建、移动和删除。处理 Vault 文件或需要保持 Wiki 链接时使用。 |
 | oc-ledger-deploy | 部署 010_oc-ledger 个人工作区收口目录首次落地，从零创建骨架或核对补齐已有骨架，阶段幂等，可扩展新工具、新规则与新资产类型。 |
 | restate-goals | 用自己的话重述用户当前的目标和他要解决的问题，与用户对齐需求后再继续。触发：用户说「对齐一下」「重述目标」「你理解我的目标是什么」/restate，或给出原提示词 "restate in your own words what you think my goals are and what the problem i'm trying to solve is"。负边界：不是 bro（bro 是把上一条消息说人话，本技能重述的是用户的目标与问题）；只对齐，不顺带开工、不追加方案。 |
-| test-case-generator | 依据 PRD/Spec 或功能描述，生成、重构或评审可交接的功能测试用例（Markdown），面向测试同事、现场实施、产品及用户验收人员。 当用户提到以下任何意图时，务必使用本技能，即使没有明确说出"测试用例"字样： - "为这个功能生成测试用例" / "帮我写一份测试用例" - "生成测试清单" / "帮我做一下测试分析" - PRD/Spec 完成后需要落地验收标准 - 准备功能测试前需要系统化测试方案 - 提到了具体的功能模块，询问"怎么测" / "有什么测试点" - 提供了接口文档或流程图，要求生成用例 - 重构已写用例、拆分多场景用例，或复核用例能否交给他人执行 本技能与 test- |
+| test-case-generator | 依据 PRD/Spec 或功能描述，生成、重构或评审可交接的功能测试用例（Markdown），面向测试同事、现场实施、产品及用户验收人员。 当用户提到以下任何意图时，务必使用本技能，即使没有明确说出"测试用例"字样： - "为这个功能生成测试用例" / "帮我写一份测试用例" - "生成测试清单" / "帮我做一下测试分析" - PRD/Spec 完成后需要落地验收标准 - 准备功能测试前需要系统化测试方案 - 提到了具体的功能模块，询问"怎么测" / "有什么测试点" - 提供了接口文档或流程图，要求生成用例 - 重构已写用例、拆分多场景用例，或复核用例能否交给他人执行 本技能可承接 tes |
 | test-case-md-to-excel | 将 Markdown 格式的测试用例批量转换为格式化的 Excel 文件。 优先解析 test-case-generator 生成的 Obsidian 三段式待办，同时兼容旧版 [Px] 四段式。 支持批量扫描目录下所有测试用例文件，自动按模块拼音首字母生成编号（TC-模块缩写-序号）， 输出包含 9 列（用例编号、所属模块、功能点、优先级、用例标题、前置条件、操作步骤、预期结果、执行结果）的带样式 Excel 文件。 当用户需要将 Markdown 测试用例转换为 Excel、批量生成测试用例编号、或处理标准格式的测试用例文件时，应触发此技能。 |
 | test-context-registry | 写测试用例时引用项目注册表（账号表+共享步骤库），表外不许猜。触发：生成/修订测试用例、缺陷复现步骤、涉及登录账号与公共操作路径时。负边界：不写业务规则本身，不替代需求分析；表数据按项目本地存放，不进技能不进仓。 |
-| test-devdoc-to-prd | 将开发视角的PRD文档翻译为测试视角的需求确认文档。 当用户提到"转测试文档"、"PRD转测试需求"、"需求确认文档"、"生成测试规格"、"开发文档翻译"等意图时触发。 不适用于直接编写测试用例、测试计划或测试报告。 |
 | test-devdoc-to-requirements | 将开发视角的技术设计文档翻译为业务用户和软件测试人员易于理解、确认和继续拆分的测试需求确认文档。用于开发方案转测试需求、技术设计转业务需求、生成测试需求确认稿、先读懂功能再设计测试等场景；输入通常包含代码调用链、接口、表结构、状态机或实现约束，输出保留 BR/AB/AC、来源、缺口和推断，不直接生成测试用例。 |
-| test-prd-splitter | 拆分prd |
 | test-requirement-questioning | 从测试视角对需求、PRD、设计方案或功能描述执行三层追问，厘清业务落地、规格架构和测试覆盖，输出可供需求确认与用例设计使用的风险和缺口模板。适用于需求澄清、设计评审、测试分析和“怎么测/有哪些风险”；不直接生成正式测试用例。 |
-| tester-pipeline | 测试用例全流程调度器。从原始设计文档/PRD 出发，自动调度子技能完成：翻译→拆分→确认→同步→生成用例。 当用户提到"生成测试用例"且输入是设计文档或未拆分的 PRD 时触发。 不适用于已有 Spec 且只需生成用例的场景（直接用 test-case-generator）。 |
 
 ## 社区技能 (community/)
 

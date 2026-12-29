@@ -1,0 +1,5 @@
+name: "restate-goals"
+title: "Restate goals: align on goals and the problem"
+description: "Restate in your own words what you think the user's goals are and what problem they are trying to solve, then stop for confirmation before continuing. Trigger: 对齐一下, 重述目标, /restate, or the original English prompt."
+category: "Communication"
+include_in_prompt: false

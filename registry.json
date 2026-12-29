@@ -1,14 +1,8 @@
 {
   "version": 1,
   "description": "agent-skills 技能注册表 — 机器可读索引",
-  "updated": "2026-12-29T06:59:15Z",
+  "updated": "2026-12-29T07:00:17Z",
   "skills": [
-    {
-      "name": "obsidian",
-      "namespace": "curated",
-      "description": "使用 notesmd-cli 管理 Obsidian Vault 中的笔记、内容搜索、创建、移动和删除。处理 Vault 文件或需要保持 Wiki 链接时使用。",
-      "path": "curated/obsidian/"
-    },
     {
       "name": "oc-ledger-deploy",
       "namespace": "curated",

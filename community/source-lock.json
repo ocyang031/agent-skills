@@ -592,12 +592,6 @@
       "install_cmd": "skillhub install agent-browser --namespace zcwl",
       "note": "2026-09-08 local compatibility fix: removed stray summary continuation and normalized the tools list so Codex can parse YAML. Upstream version and skill body are unchanged."
     },
-    "ima-skill": {
-      "source": "skillhub",
-      "version": "unknown",
-      "installed_at": "2026-07-30",
-      "install_cmd": "skillhub install ima-skill"
-    },
     "n8n-workflow-automation": {
       "source": "skillhub",
       "version": "1.0.0",
@@ -622,14 +616,6 @@
       "version": "2.0.1",
       "installed_at": "unknown",
       "owner_id": "kn79j8kk7fb9w10jh83803j7f180a44m"
-    },
-    "nano-banana-pro": {
-      "note": "2026-09-08 local YAML repair: merged three duplicate tags keys into one list, retaining every tag. Runtime deployment requires separate confirmation.",
-      "source": "workspace metadata",
-      "source_type": "_meta.json",
-      "version": "1.0.0",
-      "installed_at": "unknown",
-      "owner_id": "local"
     },
     "proactive-agent": {
       "source": "workspace metadata",

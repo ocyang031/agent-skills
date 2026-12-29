@@ -6,7 +6,6 @@
 
 | 技能 | 说明 |
 |------|------|
-| drawio-skill | Use when the user requests diagrams, flowcharts, architecture diagrams, ER diagrams, UML / sequence / class diagrams, SysML / MBSE diagrams (block definition, internal block, requirement, parametric), BPMN business process diagrams, swimlane / cross-functional flowcharts, network topology, cloud arc |
 | obsidian | 使用 notesmd-cli 管理 Obsidian Vault 中的笔记、内容搜索、创建、移动和删除。处理 Vault 文件或需要保持 Wiki 链接时使用。 |
 | oc-ledger-deploy | 部署 010_oc-ledger 个人工作区收口目录首次落地，从零创建骨架或核对补齐已有骨架，阶段幂等，可扩展新工具、新规则与新资产类型。 |
 | restate-goals | 用自己的话重述用户当前的目标和他要解决的问题，与用户对齐需求后再继续。触发：用户说「对齐一下」「重述目标」「你理解我的目标是什么」/restate，或给出原提示词 "restate in your own words what you think my goals are and what the problem i'm trying to solve is"。负边界：不是 bro（bro 是把上一条消息说人话，本技能重述的是用户的目标与问题）；只对齐，不顺带开工、不追加方案。 |
@@ -23,8 +22,8 @@
 | agent-browser | \|- 功能涵盖:。Use when 用户需要agent-browser-相关功能时使用。不适用于超出本技能能力范围的复杂需求。适用于独立开发者、企业团队和自动化工作流场景。支持中文交互，无需复杂配置即开即用。提供结构化输出和错误处理机制。 Headless browser automation CLI optimized for AI agents with accessibility tree snapshots and ref。Use when 需要AI模型调用、智能对话、Agent编排、LLM应用时使用。不适用于需要100%确定性的关键决策。 |
 | anysearch | Real-time search engine supporting web search, vertical domain search, parallel batch search, and URL content extraction. |
 | daymade/fxtwitter_reader | Fetches Twitter/X post and Article content — text, author, engagement metrics and embedded media — downloading images locally and generating complete Markdown with image references. Use when retrieving a tweet's text or an X Article with images, or pulling post metadata for a Markdown/PKM record. Pr |
+| drawio-skill | Use when the user requests diagrams, flowcharts, architecture diagrams, ER diagrams, UML / sequence / class diagrams, SysML / MBSE diagrams (block definition, internal block, requirement, parametric), BPMN business process diagrams, swimlane / cross-functional flowcharts, network topology, cloud arc |
 | github | GitHub API integration with managed OAuth. Access repositories, issues, pull requests, commits, branches, and users. Use this skill when users want to interact with GitHub repositories, manage issues and PRs, search code, or automate workflows. For other third party apps, use the api-gateway skill ( |
-| ima-skill | 统一的 IMA OpenAPI 技能，支持笔记管理和知识库操作。 当用户提到知识库、资料库、笔记、备忘录、记事，或者想要上传文件、添加网页到知识库、 搜索知识库内容、搜索/浏览/创建/编辑笔记时，使用此 skill。 即使用户没有明确说"知识库"或"笔记"，只要意图涉及文件上传到知识库、网页收藏、 知识搜索、个人文档存取（如"帮我记一下"、"搜一下知识库里有没有XX"），也应触发此 skill。 |
 | implement-ponytail | Use when implementing a ticket or feature with Matt-style implement flow. Enforces Ponytail lazy-senior minimalism: smallest complete change, YAGNI, no unrequested abstractions. Prefer this over plain implement when the user wants less code or mentions ponytail / 极简 / yagni. |
 | jonnyhlkw/muse-xkit | Read X (Twitter) without an API key or account cookies — read posts, read comments, scrape account timelines, search X in five languages, track X trends and keyword velocity, and pull Chinese-platform hot lists via free public channels (FxEmbed, Nitter instances, optional SearXNG/RSSHub). Use when t |
 | matt/ask-matt | Ask which skill or flow fits your situation. A router over the skills in this repo. |
@@ -69,7 +68,6 @@
 | minimax/h3-prompt-writing | Write MiniMax H3 video generation prompts for T2VA, I2VA, FL2VA, L2VA, and Ref2VA. Use when rewriting multimodal requests into H3 prompt structures, composing integrated_multimodal_description, overall_soundscape, and non_diegetic_music, aligning keyframes, or defining reference labels for images, v |
 | multi-search-engine | Multi search engine integration with 17 engines (8 CN + 9 Global). Supports advanced search operators, time filters, site search, privacy engines, and WolframAlpha knowledge queries. No API keys required. |
 | n8n-workflow-automation | Designs and outputs n8n workflow JSON with robust triggers, idempotency, error handling, logging, retries, and human-in-the-loop review queues. Use when you need an auditable automation that won’t silently fail. |
-| nano-banana-pro | AI图像生成与编辑工具，基于Gemini 3 Pro Image。支持文本生成图像、图像编辑、多分辨率输出（1K/2K/4K）。 |
 | poteto/bro | Restate the last message in plain human language, with no jargon. |
 | proactive-agent | Transform AI agents from task-followers into proactive partners that anticipate needs and continuously improve. Now with WAL Protocol, Working Buffer, Autonomous Crons, and battle-tested patterns. Part of the Hal Stack 🦞 |
 | python-testing | Python testing strategies using pytest, TDD methodology, fixtures, mocking, parametrization, and coverage requirements. |

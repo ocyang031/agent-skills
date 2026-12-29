@@ -63,7 +63,7 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 
 - 确认机器上是否已有知识库在别处，已有时不搬动它；知识库在收口目录内的正式位置是 `050_Knowledge/`（新库，写入闸门见其 `AGENTS.md`），`050_Knowledge/Obsidian/` 是旧库位置、只建空目录，搬入知识库需要单独指令。
 
-- 确认协调者实例（`HANDOFF.md` 唯一写入者，ADR-0048），默认首个接入实例；确认归属前缀（个人/工作）与本体镜像落点（ADR-0039），写进对应模板占位。
+- 确认协调者实例（`HANDOFF.md` 唯一写入者，ADR-0048），默认首个接入实例；确认归属前缀（个人/工作）与是否启用 Drive 本体镜像（可选段，启用才确认镜像落点）（ADR-0039），写进对应模板占位。
 
 - 确认是否存在大小写不同的同名目录，已存在时不擅自改名，先问人。
 
@@ -180,3 +180,4 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 - 1.24.0，2026-12-01，adapter 粒度改革（ADR-0033）：adapter 一机一份（文件名为机器逻辑名，内分机器层与 harness 段、段首声明行）；实例键锁死为机器 × 执行 harness（编排工具、worktree、会话名不进键）；增代行条款（代建段/代立流水目录须有证据、披露、标注来源、不改史，待本人追认）。multi-machine 与 ONBOARDING 两块已按此同步（templates 与方案）。
 - 1.24.1，2026-12-04，decision-records 补撞号处置（主人定，不立新 ADR）：两实例同取一号时已推送方胜、后来者五步改号（停机、拉取取下一空号、自家文件改名、修自家改动集内全部旧号引用、复核编号连续无重复后再推）；写入前核对须同时查文件名与编号。decision-records 块已同步（templates 与方案）。
 - 1.25.0，2026-12-29，治理同步（1.24.1 后 ADR-0034 至 0052 与 12-25 推送通道变更）：根 AGENTS/ONBOARDING 模板与现行事实源对齐（HANDOFF 协调者唯一写入与 ACTIVE 各写自己 ADR-0048、知识库写入闸门 ADR-0051）；multi-machine 模板同步（快照推送例外 ADR-0042 退役、改直推 master；周复核单点与回执 ADR-0034）；projects 模板同步（本体登记 ADR-0039、Drive 本体镜像、独立代码仓整仓排除 ADR-0047、立项审计自动化 ADR-0050、执行记录归口 ADR-0052）；新增 output-routing 为第八份首批规则模块；draft-review 晋升目标扩为五处含知识库（ADR-0051）；知识库口径改正（新库 `050_Knowledge/` + 契约模板，`Obsidian/` 为旧库只建空目录且忽略，ADR-0035/0038/0051）；骨架新增 `.agents/active/`、`.githooks/pre-commit` 与 check_notes/check_handoff/check_active/build_indexes 脚本模板、`.agents/AGENTS.md` 约定骨架、HANDOFF/ACTIVE 新模板；gitignore 与现行口径对齐（REPOS 例外、旧库与 learnings 忽略、scratch）；operating-rules 与 acceptance 同步。机器相关值（仓库地址、协调者、归属前缀、镜像根）参数化。
+- 1.25.1，2026-12-29，Drive 本体镜像段降为可选（主人裁定）：部署时先确认是否启用，不用则不写入 projects 规则；.agents/AGENTS 个人约定维持只给骨架、不全量抄入模板（主人同日裁定）。

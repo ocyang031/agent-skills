@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "agent-skills 技能注册表 — 机器可读索引",
-  "updated": "2026-12-28T07:05:42Z",
+  "updated": "2026-12-29T01:50:38Z",
   "skills": [
     {
       "name": "bit-secret-manager",
@@ -26,6 +26,12 @@
       "namespace": "curated",
       "description": "部署 010_oc-ledger 个人工作区收口目录首次落地，从零创建骨架或核对补齐已有骨架，阶段幂等，可扩展新工具、新规则与新资产类型。",
       "path": "curated/oc-ledger-deploy/"
+    },
+    {
+      "name": "restate-goals",
+      "namespace": "curated",
+      "description": "用自己的话重述用户当前的目标和他要解决的问题，与用户对齐需求后再继续。触发：用户说「对齐一下」「重述目标」「你理解我的目标是什么」/restate，或给出原提示词 \"restate in your own words what you think my goals are and what the problem i'm trying to solve is\"。负边界：不是 bro（bro 是把上一条消息说人话，本技能重述的是用户的目标与问题）；只对齐，不顺带开工、不追加方案。",
+      "path": "curated/restate-goals/"
     },
     {
       "name": "test-case-generator",

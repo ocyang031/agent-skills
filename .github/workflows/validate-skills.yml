@@ -33,7 +33,7 @@ jobs:
       - name: 校验精选技能单向部署
         run: |
           skills_root="$(mktemp -d)"
-          bash scripts/deploy-curated-skill.sh install obsidian "$skills_root"
-          bash scripts/deploy-curated-skill.sh check obsidian "$skills_root"
-          printf '\n# drift\n' >> "$skills_root/obsidian/SKILL.md"
-          ! bash scripts/deploy-curated-skill.sh check obsidian "$skills_root"
+          bash scripts/deploy-curated-skill.sh install restate-goals "$skills_root"
+          bash scripts/deploy-curated-skill.sh check restate-goals "$skills_root"
+          printf '\n# drift\n' >> "$skills_root/restate-goals/SKILL.md"
+          ! bash scripts/deploy-curated-skill.sh check restate-goals "$skills_root"

@@ -5,6 +5,7 @@
 ```text
 010_oc-ledger/
 ├─ .agents/
+│  ├─ active/            # 各实例未完事项 ACTIVE-<实例名>.md（ADR-0048）
 │  ├─ adapters/          # 每个 agent 工具一份接入约定
 │  ├─ config/            # 工具与机器的复用配置（如各工具接入参数），无内容时可空置
 │  ├─ drafts/            # 待分拣的沉淀候选
@@ -17,8 +18,15 @@
 ├─ 000_Inbox/
 │  ├─ 010_Downloads/
 │  └─ imported/          # 首次落地时抽取的待判断资料
-├─ 050_Knowledge/
-│  └─ Obsidian/          # 知识库
+├─ .githooks/            # pre-commit 结构校验（ADR-0050，各机启用 core.hooksPath）
+├─ 050_Knowledge/        # 知识库（新库，写入闸门见其 AGENTS.md，ADR-0051）
+│  ├─ AGENTS.md          # 知识库运行契约
+│  ├─ INDEX.md           # 脚本生成的全库索引，不手改
+│  ├─ Daily/             # 人写的工作日记录
+│  ├─ _templates/        # Daily 模板
+│  ├─ 附件/
+│  ├─ <领域>/            # 领域笔记，每领域一份 MOC.md
+│  └─ Obsidian/          # 旧库（人维护，agent 默认不读不写，版本控制忽略）
 ├─ 100_Works/
 │  ├─ <归属前缀>-<项目名>/
 │  ├─ _archive/          # 结项项目按年份归档
@@ -41,12 +49,14 @@
 | --- | --- |
 | `AGENTS.md` | 唯一外层根。最小内核：工作区身份、访问限制、授权要求、记忆读写、任务路由。知识库内自带的规则文件只细化知识库内部，不得放宽外层。 |
 | `MEMORY.md` | 跨会话稳定事实。只追加，每条带来源与日期。 |
-| `HANDOFF.md` | 任务账本，记录进行中的目标、未完成和堵塞。单文件、覆盖写。格式规则见 operating-rules.md 记忆与账本一节。 |
+| `HANDOFF.md` | 协调控制面：只有协调者可写（派单与验收记录、常驻规则、现役实例索引），各机只读（ADR-0048）。未完事项写各自 `.agents/active/ACTIVE-<实例名>.md`。 |
 | `CONTEXT.md` | 术语表：按主题分组，每条含定义与不推荐称呼（`_Avoid_`），只解释概念，不写实现。 |
 | `DESIGN.md` | 三层边界、文件流转、存储与维护原则。 |
 | `README.md` | 面向人的入口，登记本机路径映射。 |
 | `ONBOARDING.md` | 新机 / 新 agent 接入的唯一入口手册，接入方克隆后先读它；正文模板见本文件「新机接入手册」块。 |
+| `.agents/active/` | 各实例未完工作线程，一实例一文件 `ACTIVE-<实例名>.md`，上限 3 条，只写自己的（ADR-0048）。 |
 | `.agents/adapters/` | 每个 agent 工具一份接入约定与验收项。 |
+| `.agents/AGENTS.md` | 个人约定与技能路由（常驻内核）：约定五字段、准入/移除、技能路由表；部署时写骨架，约定与路由随使用追加。 |
 | `.agents/drafts/` | 沉淀候选草稿箱：agent 自动写，用户分拣；分拣前不构成权威，版本控制忽略，可由流水重新生成。被否决的草稿移入 `.agents/drafts/rejected/` 保留，不删除。 |
 | `.agents/memory/` | 短期流水，按 `<工具名>/<日期>.md` 分文件，只追加。 |
 | `.agents/learnings/` | self-improvement 日志（LEARNINGS/ERRORS/FEATURE_REQUESTS）落点；部署时只建空目录，日志文件随该技能接入时生成。 |
@@ -57,7 +67,8 @@
 | `000_Inbox/` | 暂存区，不长期堆放，不进清单和备份。 |
 | `010_Downloads/` | 下载暂存，定期清空。编号表示它属于“可清空暂存”这一族，后续暂存类别顺延编号。 |
 | `imported/` | 抽取证据，例外保留，不随暂存区清空。不编号，以区别于可清空暂存。 |
-| `050_Knowledge/Obsidian/` | 知识库：笔记、Daily、长期领域和治理材料。 |
+| `050_Knowledge/` | 知识库（新库）：领域笔记、Daily、INDEX。新建笔记只有草稿分拣晋升与主人点名两入口，报告不进知识库落项目 `执行记录/`（ADR-0051/0052）；契约见其 `AGENTS.md`。`Obsidian/` 为旧库，人维护、agent 默认不读不写、版本控制忽略，只建空目录。 |
+| `.githooks/` | pre-commit 钩子：只扫暂存区知识库文件（`check_notes.py --staged`，ADR-0050）；各机一次性 `git config core.hooksPath .githooks` 启用。 |
 | `100_Works/` | 项目之家：一个项目一个目录，壳（全部 `.md` 文本）、交付物本体、代码、数据同目录分层管理。项目目录命名用 `<归属前缀>-<项目名>`；`Project.md` 是项目身份与状态的唯一事实源。无项目归属的工作资产进公共桶目录（被 ≥2 个项目引用或组织级通用）。结项后整目录移入 `_archive/<年份>/`，不另设一级归档目录。 |
 | `300_Dev/` | 工具清单、安装说明、版本与重建步骤；不放应用本体和真实凭据。机器层承诺到“清单 + 安装脚本”为止，不追求逐字节复现。 |
 | `400_Code/` | 已晋升 git 代码仓库的长期户籍，直接平铺，不设分组子目录。每一项都是一个独立 git 仓库，各自独立版本控制，根版本控制整体忽略（`REPOS.md` 索引为例外）；仓根 `LINEAGE.md` 记父项目与迭代史。无父项目的基建仓也在此。 |
@@ -91,21 +102,21 @@ find . -type f ! -name '*.md' ! -name 'MANIFEST.sha256' -print0 | LC_ALL=C sort 
 ## 建目录
 
 ```bash
-mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" "$ROOT/.agents/learnings" \
+mkdir -p "$ROOT/.agents/active" "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" "$ROOT/.agents/learnings" \
   "$ROOT/.agents/memory" "$ROOT/.agents/rules" "$ROOT/.agents/scripts" "$ROOT/.agents/skills" \
-  "$ROOT/.artifacts" \
+  "$ROOT/.artifacts" "$ROOT/.githooks" \
   "$ROOT/000_Inbox/010_Downloads" "$ROOT/000_Inbox/imported" \
-  "$ROOT/050_Knowledge/Obsidian" \
+  "$ROOT/050_Knowledge/Daily" "$ROOT/050_Knowledge/_templates" "$ROOT/050_Knowledge/附件" "$ROOT/050_Knowledge/Obsidian" \
   "$ROOT/100_Works/_archive" \
   "$ROOT/300_Dev" "$ROOT/400_Code" "$ROOT/900_ADR"
 ```
 
-`050_Knowledge/Obsidian/` 只建空目录，不把别处的知识库搬进来。`900_ADR/` 只建空目录，首次裁定时建 0001。
+`050_Knowledge/` 按上建骨架（`AGENTS.md` 契约与 `INDEX.md` 占位见根文件模板）；`050_Knowledge/Obsidian/` 旧库只建空目录，不把别处的知识库搬进来，搬入需要单独指令。领域目录部署时不预建，首篇笔记晋升时按领域建。`900_ADR/` 只建空目录，首次裁定时建 0001。
 
 空目录占位（`.gitkeep`）：git 不跟踪空目录，部署产生的空目录每个放一个空文件 `.gitkeep`，使骨架可经 git 克隆完整复现。分两类：
 
-- 未被根仓库忽略的空目录：`.agents/adapters/`、`.agents/config/`、`.agents/learnings/`、`.agents/memory/`、`050_Knowledge/Obsidian/`、`100_Works/_archive/`、`300_Dev/`、`900_ADR/`。
-- 被根仓库忽略的运行时目录：`400_Code/`、`000_Inbox/010_Downloads/`、`000_Inbox/imported/`、`.agents/drafts/`、`.agents/skills/`——其 `.gitkeep` 在 `.gitignore` 里开否定例外放行（见「根仓库配置」一节），目录内容仍整体忽略。
+- 未被根仓库忽略的空目录：`.agents/active/`、`.agents/adapters/`、`.agents/config/`、`.agents/memory/`、`050_Knowledge/Daily/`、`050_Knowledge/_templates/`、`050_Knowledge/附件/`、`100_Works/_archive/`、`300_Dev/`、`900_ADR/`。
+- 被根仓库忽略的运行时目录：`400_Code/`、`000_Inbox/010_Downloads/`、`000_Inbox/imported/`、`.agents/drafts/`、`.agents/skills/`、`.agents/learnings/`、`050_Knowledge/Obsidian/`——其 `.gitkeep` 在 `.gitignore` 里开否定例外放行（见「根仓库配置」一节），目录内容仍整体忽略。
 - 例外：`.artifacts/` 不放（已有纳入版本控制的 `index.json`）。
 
 目录有了真实内容后，`.gitkeep` 可留可删，不强制清理。
@@ -140,8 +151,8 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 - 边界：工作区记忆的系统边界与自含按 `.agents/rules/memory-system.md` 系统边界一节——分域自含，出境只带自含摘要，正文单源留在工作区内。
 
 ## 任务路由
-- 启动读本文件，读 `MEMORY.md` 与最近 7 天流水，结束写当日流水并覆盖更新 `HANDOFF.md`。
-- 进入工作区时，按当前实例读 `.agents/adapters/<实例名>.md` 完成宿主绑定，规范中的泛称目的地以该文件的绑定为准；没有对应 adapter 时，泛称目的地按未绑定处理，涉及晋升等出境动作先报人。
+- 启动读本文件、`HANDOFF.md` 与全部 `.agents/active/ACTIVE-*.md`，读 `MEMORY.md` 与最近 7 天流水；结束写当日流水并更新自己的 ACTIVE 文件。`HANDOFF.md` 只有协调者可写（ADR-0048），各机只读，未完事项写自己 ACTIVE、完成记录写流水。
+- 进入工作区时，读 `.agents/adapters/<机器逻辑名>.md` 中当前实例的段完成宿主绑定，规范中的泛称目的地以该段的绑定为准；本机 adapter 中没有本实例的段时，泛称目的地按未绑定处理，涉及晋升等出境动作先报人。
 - 按任务需要加载 `.agents/rules/` 下的细则，不要求全量加载；规则读不全时只保留最小内核，敏感区限制、删除确认和授权要求不可丢。
 - 未命中任何触发行时，按最小内核直接执行，不臆测加载模块；命中与否拿不准时先报人。
 - 作出、修改或查询工作区级决定时，先读 `.agents/rules/decision-records.md`，再写 `900_ADR/`。
@@ -151,8 +162,9 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 - 做探针验证（记忆或路由的回路活性外部验证）时，先读 `.agents/rules/probe.md`。
 - 多机共享同一实例或新机接入时，先读 `.agents/rules/multi-machine.md`（技能侧路由见 `.agents/AGENTS.md` 路由表）。
 - 新建项目、项目关闭、代码晋升或迁移时，先读 `.agents/rules/projects.md`。
+- 新建或修改知识库（`050_Knowledge/`）笔记时，先读 `050_Knowledge/AGENTS.md` 写入闸门；无分拣批准或主人点名不新建，派单产出不直指知识库。
 - 新 agent 接入本工作区时，先读根目录 `ONBOARDING.md`，再按其步骤走。
-- 新实例入场（新机接入或同机新 agent）先过入场必读闸门（ADR-0031）：按 `ONBOARDING.md` §3 清单读完六件并在首条流水逐项声明，未完成前不写入、不作评估性判断；同机新 agent 的身份认领与防冒领见 `.agents/rules/multi-machine.md`（ADR-0030），禁止冒领既有实例的 adapter 与名义。
+- 新实例入场（新机接入或同机新 agent）先过入场必读闸门（ADR-0031）：按 `ONBOARDING.md` §3 清单读完六件并在首条流水逐项声明，未完成前不写入、不作评估性判断；同机新 harness 的身份认领与防冒领见 `.agents/rules/multi-machine.md`（ADR-0030，粒度按 ADR-0033），禁止冒领既有实例的段与名义。
 - 涉及个人约定、晋升或技能路由时，先读 `.agents/AGENTS.md`。
 ```
 
@@ -176,23 +188,39 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 （暂无条目）
 ```
 
-`HANDOFF.md`（初始内容，同一时刻只能有一个当前任务）：
+`HANDOFF.md`（协调控制面初始内容，ADR-0048；协调者部署时指定，默认首个实例）：
 
-```markdown
-2026-01-01 00:00 | 工具: 无 | 当前任务: 无
+````markdown
+<日期> | 协调者: <实例名> | HANDOFF 治理（ADR-0048）：本文件只有协调者可写，各机未完事项写各自 ACTIVE 文件。
 
-## 当前任务
-- 目标：无
-- 未完成：无
+# HANDOFF（协调控制面，协调者 <实例名> 唯一写入）
 
-## 任务队列
-- 无
+本文件只放派单与验收记录、常驻规则、现役实例索引。各机只读；未完工作线程写自己 `.agents/active/ACTIVE-<实例名>.md`（上限 3 条），完成记录写当日流水。开工必读：本文件 + 全部 ACTIVE 文件。
 
-## 堵塞
-无
+## 现役实例索引
+- <实例名>：`.agents/active/ACTIVE-<实例名>.md`
+
+## 派单与验收记录（任务队列）
+- 任务单格式：YAML 块，id/task/inputs/preflight/acceptance/outputs/returns/status/assignee/updated/result；status 五态 pending|in_progress|blocked|submitted|accepted，不预先指定执行者。执行状态以执行者 ACTIVE 为准；本节只记派单与验收。报告落点写死 `100_Works/<项目>/执行记录/<报告>.md`（ADR-0052），outputs 不得直指 `050_Knowledge/`（ADR-0051）。
+- （暂无派单）
+
+## 常驻规则
+- 收工 push 前跑 `.agents/scripts/check_handoff.py` 与 `check_active.py`，FAIL 不推。
+- 改他人 ACTIVE 文件或非协调者改 HANDOFF 为越权。
+````
+
+`.agents/active/ACTIVE-<实例名>.md`（每实例一份，只写自己的）：
+
+````markdown
+# ACTIVE-<实例名>
+
+owner: <实例名>
+规则：本文件只由 <实例名> 写入（ADR-0048）。只装未完工作线程，上限 3 条；干完删条目，完成记录进当日流水。字段：id/title/status(active|waiting|blocked)/updated/next_action 或 waiting_for/evidence（流水链接，不复制内容）。正式任务执行状态（in_progress/blocked/submitted+证据）写在这里引用 task id，验收状态以 HANDOFF 为准。定向通知须有 to/action_required/evidence/expires_at，接收者确认前保留。
+
+```yaml
+threads: []
 ```
-
-首行「工具」字段记最后写入者（工具名），每次覆盖更新时同步改（细则见 operating-rules.md 记忆与账本一节）。
+````
 
 `CONTEXT.md`：按 glossary.md 誊抄规则写。
 
@@ -234,7 +262,117 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 
 机器名用部署时人给定的逻辑名，可与该机 hostname 不同；登记后不随 hostname 变化而改。
 
-首批规则模块随骨架一起写（目前有七份），后续新增规则只加一个规则模块并接通路由：
+`.agents/AGENTS.md`（个人约定与技能路由骨架；约定与路由行随使用按准入规则追加，部署时不预填个人约定）：
+
+```markdown
+# AGENTS.md
+
+## 定界：不管什么
+
+本文件只收每次工作都可能用到的产物型约定。以下不管，各有归属：
+
+1. 用户事实 —— 归 `MEMORY.md`
+2. 人格与语气 —— 归宿主环境的人格文件（工作区之外，不在本文件管辖）
+3. 本机工具坑位 —— 归宿主环境的工具坑文件（工作区之外，不在本文件管辖）
+4. 原始教训、错误记录、纠正原文 —— 归 `.agents/learnings/`
+5. 单次任务 —— 归 todo，不进常驻文件
+6. 凭据 —— 绝不落盘，只存密码管理器或受控运行环境
+
+## 选址
+
+常驻内核，每轮注入、每轮可见；条件才用的进技能，不占常驻成本。
+
+## 定触发：准入与移除
+
+- 准入只认两条：晋升触发（须同时满足晋升三条件）与用户指令触发。
+- 移除认一条：证据失效 / 被推翻 / 被替代。
+- 每条触发条件须对应一种具体的高代价错误。
+
+## 定形状
+
+- 每条约定固定 5 字段：裁决 / 约定 / 触发 / 证据 / 复核。
+- 裁决词只用：必须 / 禁止 / 优先。
+- 约定字段只写可判定表述，不用空话。
+- 证据必须指向 `.agents/learnings/` 条目，或注明日期的用户指令。
+- 只收产物型约定；过程写进技能。
+
+## 保活
+
+- 活性：靠每轮注入。
+- fail-closed：靠准入闸门；规则冲突或无法并存时停机报人，不自动选一份继续。
+- 未退化：每周复核机械校验（字段数、裁决词、指针解析、复核时效）；不合格的提议移除，确认前暂停执行。
+
+## 约定
+
+（暂无约定，随使用按准入规则追加。）
+
+## 任务路由
+
+| 触发条件 | 命中时必须先读 |
+| --- | --- |
+| 用户要求部署、搭建或重建收口目录（新建或重建实例） | `.agents/skills/oc_ledger_deploy/SKILL.md` |
+| 多机共享同一实例或新机接入（新 agent 加入已有实例） | `.agents/rules/multi-machine.md`（新机接入定式） |
+
+> 注：没进表的 skill 视为没装；已登记的技能以本机 `.agents/skills/` 实际副本为准。
+```
+
+`050_Knowledge/AGENTS.md`（知识库运行契约，照抄；领域目录部署时不预建，首篇笔记晋升时按领域建并补目录职责行）：
+
+```markdown
+# 工作区知识库运行契约
+
+## 定位与边界
+
+本库只服务本工作区，第一读者是 agent，人可读为辅。只收可复用的领域知识、工作方法、术语与项目知识，以及人的工作日记录。禁止写入私人生活、健康、投资和兴趣类内容。归属单一项目的业务事实与项目正文留在 `100_Works/`，这里只链接，不复制正文；知识沉淀仍走草稿分拣与晋升（`.agents/rules/draft-review.md`）。
+
+旧库 `050_Knowledge/Obsidian/` 是由人维护的个人日常记录库，agent 默认不读不写。只有主人明确指定要读取的旧库文件时，才只读指定文件；不得自行扫描或写回，也不把旧库路径做成新库里的链接。
+
+## 写入闸门（ADR-0051）
+
+- 新建领域笔记只有两条入口：草稿分拣 `approved` 后晋升，或主人明确点名入库。任务交付、调研报告、实测证据不算知识沉淀，落对应项目 `100_Works/<项目>/执行记录/`（ADR-0052；流水只记过程与指针，不装报告本体）；其中可复用的结论提炼后优先并入现有笔记，不另开新篇。
+- 派单 `outputs`/`returns` 不得直指 `050_Knowledge/`；执行者交付报告一律回对应项目 `执行记录/`，知识提炼是独立的后续动作。
+- 领域笔记文件名禁止日期后缀（`-YYYYMMDD`），`check_notes.py` 机械拦截；带日期的是报告，不是知识。
+
+## 读取路由
+
+进入本库先读本文件；检索先查根 `INDEX.md`，已知领域读对应 `MOC.md` 再打开命中的笔记；新建笔记先读所属领域 `MOC.md` 与草稿审核规则，Daily 读 `_templates/Daily.md`。
+
+## 目录职责
+
+| 路径 | 职责 |
+| --- | --- |
+| `<领域>/` | 领域笔记，目录最多两层，每领域一份 `MOC.md` 人工策展，不建第二套索引。 |
+| `Daily/` | 人写的工作日记录；agent 只补当天流水指针。 |
+| `_templates/` | 只放 Daily 的纯文本占位模板，不定义领域笔记的固定章节。 |
+| `附件/` | 知识笔记引用的必要附件，按领域设子目录，不复制项目原件。 |
+| `INDEX.md` | 脚本生成的全库索引，禁止手改。 |
+
+## Daily
+
+路径固定为 `Daily/YYYY-MM-DD.md`，末尾固定按顺序保留 `待办`、`今日完成`、`卡在`、`明天` 四节，不跨日累积；agent 只追加一行「当日 agent 流水」相对链接指向当天 `.agents/memory/<实例>/<日期>.md`，不代写人的记录。agent 写入 Daily 的每一条正文行行首带 `#agent/<实例名>`，人写内容不加标签。
+
+## 写作与校验
+
+使用相对路径 Markdown 链接，不用 wikilink 或 Obsidian 插件语法。笔记 frontmatter 统一六字段：`title`、`tags`、`status`、`updated`、`review_by`、`source`。机械检查由 `.agents/scripts/check_notes.py` 承担，提交前由 pre-commit 触发（只扫暂存文件，ADR-0050）；该脚本生成 `INDEX.md`，禁止手改。
+
+## 检索与复核
+
+优先查 `INDEX.md` 再读命中笔记。每条知识用 `review_by` 写到期日或复核条件；巡检只列过期、冲突、孤儿三类交主人裁决，纳入周复核，单点执行。
+
+## 裁定依据
+
+工作区规则以根 `AGENTS.md` 为准；本库细节见 ADR-0035（定位与边界）、ADR-0036（检索与复核）、ADR-0037（写作分层）、ADR-0038（旧库版本控制）、ADR-0051（写入闸门）、ADR-0052（报告归口）。
+```
+
+`050_Knowledge/INDEX.md` 初始占位（首篇笔记晋升后由 `check_notes.py --write-index` 生成覆盖）：
+
+```markdown
+# INDEX
+
+（暂无笔记；索引由 `.agents/scripts/check_notes.py --write-index` 生成，禁止手改。）
+```
+
+首批规则模块随骨架一起写（目前有八份），后续新增规则只加一个规则模块并接通路由：
 
 `.agents/rules/decision-records.md`（决策记录细则，照抄）：
 
@@ -349,7 +487,7 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 ## 定界
 
 - 管：根 `MEMORY.md` 与 `.agents/memory/` 流水的写入纪律、蒸馏回路、检索规则、规模触发线、冲突消解、纠错处置、清除例外、系统边界与保留政策。
-- 不管：agent 工具自身的记忆缓存——只是缓存，不作为权威，不备份，不与工作区记忆合并；知识库（Vault，`050_Knowledge/Obsidian/`）内部记忆——归 Vault 自理，两套互不覆盖。
+- 不管：agent 工具自身的记忆缓存——只是缓存，不作为权威，不备份，不与工作区记忆合并；知识库（`050_Knowledge/`）笔记与旧库（`050_Knowledge/Obsidian/`，默认不读不写）内部记忆——归知识库契约自理，两套互不覆盖。
 - 草稿箱候选的审核与晋升分流归 `.agents/rules/draft-review.md`；本模块只定蒸馏如何产出候选并交棒，不另设分拣规则。
 - 回路活性的外部验证（探针）归 `.agents/rules/probe.md`；本模块只管记忆本身，探针的资产、出题与执行不在本模块。
 - 裁决的记录与变更归 `.agents/rules/decision-records.md` 与 `900_ADR/`；本模块只定记忆与裁决冲突时谁赢。
@@ -448,7 +586,7 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 ## 定界
 
 - 管：`.agents/drafts/` 下候选的起草判据、`review` 状态转换、批准后的晋升分流、否决后的保留。
-- 不管：知识库（Vault，`050_Knowledge/Obsidian/`）内部草稿——Vault 草稿归 Vault 自己的 `.agents/rules/agent-drafts.md`，两套互不覆盖、不跨层查找。
+- 不管：旧知识库（`050_Knowledge/Obsidian/`，人维护、agent 默认不读不写）内部草稿；新知识库笔记的写入闸门归 `050_Knowledge/AGENTS.md`（ADR-0051），本模块只管分拣晋升这一入口。
 - 草稿在分拣前不构成权威，agent 不把草稿当作记忆读取。
 
 ## 选址
@@ -471,7 +609,7 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 ## 晋升
 
 - 晋升只在 `approved` 后发生，分拣批准是唯一的晋升触发；批准时以分拣决定加流水来源作证据。
-- 晋升目标只限四处：根 `MEMORY.md`、`DESIGN.md`、`.agents/rules/`、`100_Works/<项目>/`。
+- 晋升目标只限五处：根 `MEMORY.md`、`DESIGN.md`、`.agents/rules/`、`100_Works/<项目>/`、`050_Knowledge/<领域>/`（知识库新建笔记的唯一常规入口，另一入口为主人点名入库，ADR-0051）。
 - 正式归属唯一：内容只落一个正式位置，其他位置只放链接指针，不复制正文。
 - 草稿的去向（批准、否决、暂缓）记入当日流水。
 
@@ -501,15 +639,16 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 - 前提：同一工作区仓库可由多台机器、多个工具共享为同一实例；机器与工具的差异只落在 adapter 与根 README 路径映射表，不另建实例、不复制正文。
 - 开工先拉：开始工作前先 git pull（快进优先）；拉取失败或本地与远端分叉时先停下报人，不在过期副本上开工。
 - 收工必推：收工时 commit 并 push；push 被拒（远端已前进）先 pull 解冲突再推，禁止强推。
-- HANDOFF 协调：开始一项任务先在 HANDOFF.md 记当前任务（实例名）；当前任务非空且非己方时，不动同一摊事；收工时更新或清空。
+- 推送通道：各实例直接 git commit 并 push 到远端 master（凭据按本机既有方式现取、不落盘）；连接器快照推送只同步内容不同步历史、会造成分叉，已停用只作备用（2026-12-25 起）。
+- HANDOFF 协调（ADR-0048 治理协议）：HANDOFF.md 只有协调者（部署时指定，默认首个实例）可写（派单与验收记录/常驻规则/实例索引），各机只读。未完工作线程写自己 `.agents/active/ACTIVE-<实例>.md`（上限3条、干完删、只放指针与流水链接），完成记录写当日流水，定向通知须有接收者与动作要求。开工必读 HANDOFF + 全部 ACTIVE 文件。收工 push 前跑 `.agents/scripts/check_handoff.py` 与 `check_active.py`，FAIL 不推。改他人 ACTIVE 文件或非协调者改 HANDOFF 为越权。
 - 流水分写：流水按 .agents/memory/<实例名>/ 分目录，各实例只写自己目录；根 MEMORY.md 只追加条目与标注（沿用记忆系统的取代/纠错标注口径）；两边同日追加产生合并冲突时保留双方条目、按时间顺序排列，不删对方内容。
 - 路径表加行：根 README 路径映射表一机一行（机器逻辑名＋主路径）；新机器接入时只加自己一行，不改他行。
 - adapter 本机性（ADR-0033）：adapter 一机一份（文件名为机器逻辑名），内分机器层与 harness 段，绑定的是本机路径，只对本机有效；仓库克隆到新机器后，他机的 adapter 按未绑定处理，涉及晋升等出境动作先报人，直至本机补绑。
-- 身份认领（ADR-0030，粒度按 ADR-0033）：本机 adapter 中每个 harness 段的段首须含一句声明「本段属实例 <实例名>（agent：<harness 名>）」。入场 agent 先核对——自己对应的段声明的 harness 与自己不一致、或本机 adapter 中没有自己的段时，禁止采用任何他段身份：不得向他实例的流水目录写入，不得以他实例名义更新 HANDOFF 首行或在共享面署名；没有自己的段就按接入定式建段。发现已误写时立即停手报人，误写内容按记忆系统纠错口径标注来源后迁入本实例目录，不静默改史。
-- 代行（ADR-0033）：在场实例可为不在场 harness 代建段、代立流水目录，须四项齐全：有独立证据（如宿主会话记录）、全程在流水与 HANDOFF 披露、代建内容标注来源、既有正文不改史。代行身份处于「待追认」状态，本人下次入场先核对追认（或改写、撤销）；追认前代行者不得再以该身份产生新写入。
-- 署名规范：共享面署名一律用实例名——HANDOFF「工具」字段、根 MEMORY.md 的追加、跨实例转述；实例自己的流水目录内不逐条署名（目录即署名）。实例名 = <机器短名>-<执行 harness>，两段相同合并一段（如 muse）。
+- 身份认领（ADR-0030，粒度按 ADR-0033）：本机 adapter 中每个 harness 段的段首须含一句声明「本段属实例 <实例名>（agent：<harness 名>）」。入场 agent 先核对——自己对应的段声明的 harness 与自己不一致、或本机 adapter 中没有自己的段时，禁止采用任何他段身份：不得向他实例的流水目录写入，不得以他实例名义写其 ACTIVE 文件或在共享面署名；没有自己的段就按接入定式建段。发现已误写时立即停手报人，误写内容按记忆系统纠错口径标注来源后迁入本实例目录，不静默改史。
+- 代行（ADR-0033）：在场实例可为不在场 harness 代建段、代立流水目录，须四项齐全：有独立证据（如宿主会话记录）、全程在流水披露（HANDOFF 登记由协调者做）、代建内容标注来源、既有正文不改史。代行身份处于「待追认」状态，本人下次入场先核对追认（或改写、撤销）；追认前代行者不得再以该身份产生新写入。
+- 署名规范：共享面署名一律用实例名——ACTIVE 文件 owner、根 MEMORY.md 的追加、跨实例转述；实例自己的流水目录内不逐条署名（目录即署名）。实例名 = <机器短名>-<执行 harness>，两段相同合并一段（如 muse）。
 - 蓝图分发：技能更新照旧走技能发布通道，各机自行更新技能本体；工作区仓库不分发技能正文。
-- 周期任务单点执行：周复核等周期闭环只许一个执行者，执行者（实例名）记入根 README 路径映射表旁注；其余机器不另跑同一闭环，其 adapter 本段注明缺失的闭环由主执行者代行。
+- 周期任务单点执行（ADR-0034）：周复核等周期闭环只许一个执行者，执行者（实例名）记入根 README 路径映射表旁注；其余机器不另跑同一闭环，其 adapter 本段注明缺失的闭环由主执行者代行。周复核开跑前，各他机回一份五项自查回执（git 状态、adapter 绑定目标存在性、技能清单加版本号、本机计划任务清单、宿主侧未归档事项自报），写入各自当日流水末尾并 push；缺回执 fail-soft、不阻塞复核，复核报告记缺口；回执是复核输入，须逐项核对可核部分，漂移入队处置。
 
 ## 新机接入
 
@@ -576,41 +715,66 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 ```markdown
 # 项目与代码晋升
 
-本模块管项目的全生命周期（立项、结构、关闭）与项目代码的晋升循环。项目职责自 Vault 全量移交本工作区（ADR-0032），本模块是其唯一细则；本模块对付的错误：项目散落两系统状态双账、活代码随项目归档被埋、代码迁移后查不到来历。
+本模块管项目的全生命周期（立项、结构、关闭）与项目代码的晋升循环。项目职责全量在本工作区（ADR-0032），本模块是其唯一细则；本模块对付的错误：项目散落两系统状态双账、活代码随项目归档被埋、代码迁移后查不到来历。
 
 原则部分（定界、三层边界、流转与存储原则）已并入根 `DESIGN.md`；归口映射见 `.agents/rules/output-routing.md`；本模块只承载项目与晋升的操作细则。
 
 ## 定界：不管什么
 
 - 项目内部的专业流程（测试方法、开发规范、用例设计）归项目自身文件，不在本模块。
-- Vault 不再承载项目：`01-Projects` 已切除（存量归档 05 原地保留）；知识沉淀仍走 Vault 蒸馏流，不经本模块。
-- 未晋升的代码不是独立管理对象，随项目生灭，不单独登记。
+- 旧知识库（`050_Knowledge/Obsidian/`）不再承载项目、默认不读不写；知识沉淀走草稿分拣晋升进 `050_Knowledge/`（ADR-0051），不经本模块。
+- 未晋升的代码不是独立管理对象，随项目生灭，不单独登记；独立仓内部的提交与发布遵循该仓自身规则，本模块只管工作区边界与续接。
 
 ## 定形状：项目结构
 
 - 一项目一目录：`100_Works/<归属前缀>-<项目名>/`（前缀见 output-routing 归口表）。无项目归属的工作资产进公共桶——与项目同规则的目录，过入桶测试（被两个以上项目引用、或本身是组织级的）才入桶。
 - 目录内四类内容，机制分层由子目录与 `.gitignore` 承担：
-  - **壳**（进根仓跟踪）：项目内全部 `.md` 文本（`Project.md`、`Plan.md`、需求、用例、执行记录等，无论在哪层子目录）。`Project.md` 是项目身份与状态的唯一事实源，frontmatter 至少含 `name`、`status`（active | closed）、`type`（delivery | system | experiment | research）、`host`（托管机器逻辑名）。
-  - **交付物本体**（不进根仓）：报告、证据、二进制文件等非文本产物，按项目登记 `MANIFEST.sha256`（相对项目根，覆盖全部非 `.md` 文件；壳由根仓跟踪，运行数据归档前清理）。
+  - **壳**（进根仓跟踪）：独立代码仓之外的项目 `.md` 文本（`Project.md`、`Plan.md`、需求、用例、执行记录等）。`Project.md` 是项目身份与状态的唯一事实源，frontmatter 至少含 `name`、`status`（active | closed）、`type`（delivery | system | experiment | research）、`host`（托管机器逻辑名）。
+  - **交付物本体**（不进根仓）：报告、证据、二进制文件等非文本产物，按项目登记 `MANIFEST.sha256`（相对项目根，覆盖独立代码仓之外应登记的非 `.md` 文件；壳由根仓跟踪，运行数据归档前清理）。`Project.md` 的 `bodies_on` 记持有本体的机器逻辑名（ADR-0039）；本机没有本体时写 `未登记`，跨机取件按此找人。
   - **代码**：在子目录以普通文件存在，不是 git 仓库——根仓忽略其非 `.md` 文件、随项目清单登记，其 `.md` 文档按壳跟踪。开发过程中可由人裁定晋升：agent 对代码目录执行 git 初始化成为仓库，但仍留在项目目录内随项目开发（见下「代码晋升」）。迁出只发生在归档时：已晋升的仓在关闭时迁入 `400_Code`，未晋升的代码随项目归档、冻结在清单里。
   - **数据**（不进根仓）：运行数据与可再生内容，归档前清理。
 - 项目索引 `100_Works/PROJECTS.md` 由 `.agents/scripts/build_indexes.py` 扫描各 `Project.md` 生成，不手改。
 
+## 项目完整性：Drive 本体镜像（2026-12-19 主人确认，酒馆街舞复刻试点验证）
+
+项目目录完整性由 GitHub 根仓与 Google Drive 共同构成：根仓跟踪壳，Drive 镜像本体，两者相对路径一致（镜像根 `<Drive 镜像根目录>/` ↔ 工作区 `010_oc-ledger/`）。四条边界：
+
+1. **只镜像个人项目**：工作项目不进个人 Drive，工作资产不进个人账号。
+2. **派生默认不镜像，关键输入例外**：可从本体重新生成的派生文件（关键帧、接触表等）默认不进 Drive；但被任务单 `inputs` 引用的关键派生输入（开场帧、角色表等执行者当下要用的）随本体镜像，不假设执行者能重生成。
+3. **更新保 ID**：本体更新走 Drive 文件更新保持同一链接，不新建同名文件；同步改 `ASSETS.md` 与 `MANIFEST.sha256` 的哈希。
+4. **壳体分工**：根仓只跟踪壳（独立代码仓之外的 `.md`、`MANIFEST.sha256`、`ASSETS.md`），符合镜像范围的大文件本体只在 Drive 同相对路径镜像；他机需要本体时从 Drive 取到本地同相对路径，以 sha256 对 `MANIFEST.sha256` 核验后开发。`Project.md` 的 `bodies_on` 记 `google-drive` 及本地持有机器。
+
+新项目立项审计时即定本体镜像落点；产出非 `.md` 的任务按派单协议 `returns` 写死 Drive 回传并更新 `ASSETS.md`。
+
+## 独立代码仓：根仓提交与跨设备续接（2026-12-21，ADR-0047）
+
+- **整仓排除**：`100_Works/` 内已有或新引入的独立 Git 仓及其链接工作树，与 `400_Code/` 同口径。初始化、克隆或迁入前，在项目级 `.gitignore` 登记 `/<相对仓目录>/`，该忽略文件随项目壳跟踪。整目录不进根仓，含仓内 Markdown、源码、运行产物和 Git 元数据；禁止强制添加、登记为子模块（gitlink）、打包进根仓或用项目 Drive 镜像代传。已有本体例外也不放行代码仓。独立仓不进项目 `MANIFEST.sha256`；未建仓的普通代码仍按原规则处理。
+- **提交前判定**：对涉及的项目，先核对已登记的仓路径及本机项目子目录中新增的 `.git`（文件或目录）。暂存前用 `git check-ignore -- <仓路径>/` 确认忽略命中，并用 `git ls-files --stage -- <仓路径>` 确认无索引条目；暂存后再次检查索引和 `git diff --cached -- .gitmodules`；推送前用 `git log --name-status "@{upstream}..HEAD" -- <仓路径> .gitmodules` 核对待推历史。禁止根仓暂存区或准备推送的提交中出现独立仓文件、gitlink（模式 `160000`）或对应 `.gitmodules` 登记。任一检查不通过即停，不靠 `.gitignore` 清理已跟踪内容；现有暂存、跟踪或历史误入先报人，不擅自撤销或重写历史。代码变更只在独立仓提交，按授权推该仓自己的远端。
+- **按需续接**：`Project.md` 登记相对检出路径、授权来源（代码专属远端或持有机器）及续接分支或提交，不写凭据。目标设备先同步项目壳与忽略规则，仅在需要续接时按归属从授权远端克隆，或经批准从持有设备移交到该项目对应路径；核对仓根、分支／提交和必要的未提交变更后再开工。远端不能恢复的本地提交、未提交改动或必要本地文件须先确认交接方式；来源不明、未授权或目标有冲突时停报，不覆盖、不双写。跨机续接不改变归档时迁回 `400_Code/` 的规则。
+
 ## 定触发：立项、关闭、迁移
 
-### 立项（先审计后建，简化版）
+### 立项（审计自动化、异常确认、结构机械校验；ADR-0050 取代 ADR-0041 三段式的人工逐段确认）
 
-- agent 先给出审计摘要：项目目标、类型、归属前缀、托管机器、预期产物与代码可能性；人确认后才建目录与 `Project.md`。不建空目录、不放占位文件。
-- 审计摘要与确认记入项目 `Project.md` 文末与当日流水。
+- A 立项审计自动化：agent 立项时自动生成审计摘要（项目目标、类型、归属前缀、托管机器、预期产物与代码可能性、本体镜像落点）写入项目 `Project.md` 文末与当日流水，不等确认直接建目录。仅三种情况停下来请人确认：目标与现有项目重叠、预期产物涉及花钱或外部发布、归属前缀拿不准。人审异常，不审每一项。
+- B 骨架按规模分级：小项目（单目录、产物明确）用默认模板骨架（`Project.md` + 按需子目录），不提案不审批；大项目（多阶段、多机器、预期代码晋升）才调 icm-architect 提案目标树，人批准后落盘。
+- C 结构审计机械化：机械清单（`Project.md` frontmatter、索引重跑、`MANIFEST.sha256`、空目录与占位文件、命名、链接解析）由脚本与 pre-commit 钩子执行，钩子随仓同步在 `.githooks/pre-commit`，只扫本次暂存文件（`check_notes.py --staged`）；各机器拉仓后一次性 `git config core.hooksPath .githooks` 启用，存量违规报文件负责人、不拦无关提交。不靠 agent 自觉跑，漏跑提交不了。
+- 反馈环：实施中发现审计假设不成立，以纠错标注追加进 `Project.md` 审计摘要（不改史），并触发 A 段复核。
+
+### 执行记录（ADR-0052）
+
+- 执行者报告（任务交付、调研、实测证据）集中落项目 `执行记录/` 子目录，与流水分开：流水 `.agents/memory/<实例>/<日期>.md` 只记过程、状态与报告指针，不装报告本体。
+- 派单时 `outputs`/`returns` 的报告落点直接写 `100_Works/<项目>/执行记录/<报告>.md`；无单一业务项目归属的协作机制任务归 `<个人前缀>-Agent协作` 项目。
+- 项目产物本体（成图、代码、数据）仍按原归口，不因执行记录而迁移；执行记录只收报告类 .md。
 
 ### 关闭（关闭清单，逐项做完才算关）
 
 1. 代码处置：已晋升的仓逐个迁出到 `400_Code` 并走迁移四步；未晋升的代码随项目归档。结论记 `Project.md`。
 2. 删可再生：清运行数据与可再生内容。
-3. 冻结清单：重跑项目 `MANIFEST.sha256` 并核验通过。
+3. 冻结清单：重跑项目 `MANIFEST.sha256` 并核验通过；确认 `Project.md` 的 `bodies_on` 与实际持有本体的机器一致，不一致按实测改写。
 4. 标状态：`Project.md` 的 `status` 改 closed，文末记关闭日期与代码去向（晋升仓名或「随归档」）。
 5. 整目录移入 `100_Works/_archive/<年份>/`，移动前后核数。
-6. 蒸馏：有长期价值的知识按沉淀流提炼进 Vault（显式触发，不自动）。
+6. 蒸馏：有长期价值的知识按沉淀流提炼进 `050_Knowledge/`（草稿分拣晋升，显式触发，不自动）。
 7. 重跑索引脚本。
 
 归档后不再重开：归档目录只读；已晋升的活代码必须在第 1 步迁出，未晋升代码随归档成为历史标本，不承诺可运行。
@@ -618,7 +782,7 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 ### 代码晋升（人裁定，agent 推荐与执行）
 
 - 晋升时机：立项后、归档前的任何时点。晋升与否由人裁定。agent 只做推荐，推荐信号：预期还要迭代、被第二个项目复用、本身是常驻服务。推荐记入当日流水或项目 `Project.md`，不自动执行。
-- 人下令后 agent 执行：代码目录 git 初始化（备 `.gitignore`、首次提交）、在仓根建谱系文件（见下）、提醒人建远程仓并推送，并在来源项目 `Project.md` 记「已晋升：<仓名>」。人未建远程前，`Project.md` 该行标「无远程」，周复核跟进提醒；仓日后迁入 400 时，该标记由 `400_Code/REPOS.md` 索引接管。
+- 人下令后 agent 执行：先在项目级 `.gitignore` 排除拟晋升目录，再对代码目录 git 初始化（备独立仓自己的 `.gitignore`、首次提交）、在仓根建谱系文件（见下）、提醒人建远程仓并推送，并在来源项目 `Project.md` 记「已晋升：<仓名>」。人未建远程前，`Project.md` 该行标「无远程」，周复核跟进提醒；仓日后迁入 400 时，该标记由 `400_Code/REPOS.md` 索引接管。
 - 晋升只改变代码的身份（成为 git 仓库），不改变住所：仓留在项目目录内继续开发。住所变更只发生在归档（已晋升仓迁出到 `400_Code/`）与迭代（仓从 400 迁入承接项目、其归档时迁回）两个时机，都走迁移四步登记。只有 git 代码仓库进 `400_Code/`。
 
 ### 迁移循环与四步
@@ -642,6 +806,68 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 - 规则变更：结论按 ADR 方案记入 `900_ADR/`，本模块随之改版并记日期；不静默改规则。
 ```
 
+`.agents/rules/output-routing.md`（输出产物归口细则，照抄）：
+
+```markdown
+# 输出产物归口
+
+本模块管本工作区接入的 agent 工具产生的输出产物的落点、指针与保留：交付物（交给人看、用、存档的结果）与中间产物（机器生成、可重建的过程产物）分别归口。本模块对付的错误：产物散落工作区根与临时目录、正式归属重复、移动后核不上数。
+
+原则部分（定界、三层边界、流转与存储原则）已并入根 `DESIGN.md`；本模块只承载操作映射与触发、形状、保活细则。
+
+## 定界：不管什么
+
+- 项目代码仓库的内部事务（构建、部署、提交）按仓库自己的规则走；仓库的落点归本模块管。
+- 凭据与密钥：真实值永不进入工作区、根仓、知识库正文与日志，只存密码管理器或受控运行环境。
+- 机器层：程序本体、缓存与运行时不迁移、新机重装；清单与重建步骤归口 `300_Dev/`，本体不进工作区。
+- Harness 原生记忆是缓存，不是权威，不与工作区记忆合并、互写。
+- 平台托管物（Space/artifact、目标文档）本体不可移动，本模块只记指针。
+
+## 选址：归口映射
+
+| 产物类型 | 归口落点 | 说明 |
+| --- | --- | --- |
+| 项目与其全部产物：壳、交付物、代码、数据 | `100_Works/<归属前缀>-<项目名>/` | 前缀表：工作项目用公司前缀、个人项目用个人前缀（部署时由人给定）；一项目一目录，壳进根仓跟踪、本体不进根仓按项目登记 `MANIFEST.sha256`，代码可由普通文件晋升为独立 Git 仓；代码仓留在项目内且整仓排除，只留续接指针，归档时迁出到 400（ADR-0047）、数据忽略；立项、关闭与代码晋升见 `.agents/rules/projects.md`（ADR-0032） |
+| 可重建中间产物：草稿导出、dump、trace、生成的中间 HTML | `.artifacts/<任务或项目>/<日期>-<用途>/`，并在 `.artifacts/index.json` 登记 | 默认保留 14 天，`.keep` 豁免；只保留 `index.json`，不另维护 Markdown 镜像 |
+| 无项目归属的工作资产：跨项目文档、模板、品牌物料 | `100_Works/` 下的公共桶（与项目同规则的目录） | 入桶测试：被两个以上项目引用、或本身是组织级的，才进公共桶；只服务一个项目的跟项目走，不因格式拆散；本体不进根仓，桶内按项目口径登记 `MANIFEST.sha256`（ADR-0032） |
+| 个人媒体与个人记录：照片、视频、电子书、私人记录 | 工作区之外的外部资产库（个人全权管理） | 正文不进工作区、工作区不复制、不设个人资产区；被项目引用时只在引用它的项目目录里留指针（路径、卷标、大小、核对日期）；agent 只按主人指定路径读外部库本地副本的指定文件，只读（ADR-0032） |
+| 知识沉淀：笔记、MOC、治理材料 | `050_Knowledge/` | 新库为唯一写入点，写入闸门见 [050_Knowledge/AGENTS.md](../../050_Knowledge/AGENTS.md)；任务报告、调研报告、实测证据不算知识沉淀，落对应项目 `执行记录/`（ADR-0052），可复用结论提炼后并入现有笔记（ADR-0051） |
+| 执行者报告：任务交付、调研、实测证据 | `100_Works/<项目>/执行记录/` | 集中存放、与流水分开：流水（`.agents/memory/<实例>/`）只记过程与指针；派单 outputs 的报告落点写死到对应项目执行记录，无单一业务项目归属的协作机制任务归 `<个人前缀>-Agent协作`（ADR-0052） |
+| 工具清单、安装说明、版本与重建步骤 | `300_Dev/` | 不放应用本体与真实凭据 |
+| 已晋升代码仓库 | `400_Code/<仓库名>/` | 400 是晋升仓的长期户籍：直接平铺，不设分组子目录；各自独立 git，根仓忽略本体、`REPOS.md` 索引为例外；晋升、迁移循环与谱系登记见 `.agents/rules/projects.md`（ADR-0032） |
+| Space/artifact（平台托管） | 本体不动；在对应 `100_Works/<项目>/` 留指针文件 | 指针含名称、slug、链接或标识、日期、状态；永不复制、移动平台目录 |
+| 目标（Goals）文档 | 本体留在 `goals/<slug>/files/` | 与项目对应的，在 `100_Works/<项目>/` 留指针 |
+| 新输入资料、下载暂存 | `000_Inbox/010_Downloads/`，判断归属后分流 | 未判断的留 Inbox 并标待判断；`imported/` 作为抽取证据例外保留 |
+| 根治理文档 | 并入根文件（`DESIGN.md`、`.agents/rules/`） | 根文件清单固定，不新增根文件 |
+
+**多归属内容的裁决顺序**（ADR-0032 沿用 ADR-0029 口径，先命中先定，不跳步）：① 单一正文——同一对象只允许一处正文，其余只能是清单或指针；② 主用途归属——工作与个人双用途按主要读者判，工作优先，双用途不构成复制理由；③ 跨机必要性——换机/他机还要用的进工作区（正文+清单），只在本机用的进外部资产库；④ 保密优先——敏感内容即使很小也不进根仓与可推送仓；⑤ 判不了停下报人，原地标「待裁决」，裁决入 ADR。
+
+代码与脚本的分置：项目代码先随项目住在 `100_Works/<项目>/` 内（晋升只改身份、不改住所），项目归档时已晋升仓迁入 `400_Code/` 户籍（细则见 `.agents/rules/projects.md`）；单服务 helper、通用脚本与程序本体的落点按现行分置规则执行，不在本模块重述。
+
+## 定触发：什么时候归口
+
+- 任务结束时：凡产生了交付物或中间产物的任务，落点与指针齐全才算完成。
+- 沉淀时：只在显式触发时提炼；进根 `MEMORY.md` 须跨会话成立、跨项目适用或写清边界，并有用户表态或纠错作证据；草稿的审核与晋升按 `.agents/rules/draft-review.md` 走。
+- 项目结项时：按 `.agents/rules/projects.md` 关闭清单执行（代码裁定、删可再生、冻结清单、标状态、整目录移入 `100_Works/_archive/<年份>/`、蒸馏、重跑索引）；不另设一级归档目录。
+- 代码迁移时（归档迁出、迭代迁入、迁回户籍）：按 `.agents/rules/projects.md` 迁移四步执行，双向登记齐全才算完成。
+- 保留到期时：`.artifacts/` 满 14 天且无 `.keep` 的，先列出待删项再删，不逐次确认但必须先列。
+- Inbox 清理时：下载暂存定期清空；`imported/` 不随暂存区清空。
+
+## 定形状：指针、命名与核对
+
+- 指针每段流转留一条最小记录，含四项：来源、去向、时间、当前状态。交付物记在项目目录的交付物条目里；中间产物记在 `.artifacts/index.json`；沉淀记在 `MEMORY.md` 条目的来源字段或知识库/rules 对应条目；归档记在 `_archive/` 目录与项目入口状态标记。指针只追加状态，不回改历史记录。
+- 命名：项目目录 `<归属前缀>-<项目名>`；中间产物目录 `<任务或项目>/<日期>-<用途>`；文件用描述性名称，名称与路径中不出现密钥与敏感值。
+- `.artifacts/index.json` 字段：目录、用途、生成命令、到期日；由生成方在创建时写入。
+- 核对：凡移动必核数，移动前后字节数与条目数一致才算完成，不一致即停报。清单按项目出：每项目一份 `MANIFEST.sha256`（相对项目根），覆盖独立代码仓之外应登记的非 `.md` 文件（交付物本体与未晋升代码；壳文件由根仓跟踪，运行数据归档前清理），由托管机器在新增、删除、改名、移动、归档后重跑生成，结项时冻结；项目与仓库索引由 `.agents/scripts/build_indexes.py` 扫描生成进根仓，不手改（ADR-0032）。
+
+## 保活：怎么保证不退化
+
+- 任务结束自查：落点对、指针全、无文件滞留工作区根与 `your_files/`（待审草稿除外；宿主平台收件目录无此目录时跳过该项）。
+- 退化信号：工作区根出现散落交付物；指针声明的去向不存在；同一结论在 `MEMORY.md` 重复（报重复，不自动合并）；`.artifacts/` 超期未清。
+- 定期审计并入每周复核，只提醒不自动修复。
+- 规则变更：结论按 ADR 方案记入 `900_ADR/`（新编号、新文件），本模块随之改版并记日期；不往契约决策台账续编 D 编号，不静默改规则，不事后补指针。
+```
+
 新机接入手册（照抄；花括号为参数，替换后生成为工作区根 `ONBOARDING.md`，接入方克隆后先读它）：
 
 ```markdown
@@ -653,7 +879,7 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 
 ## 0. 坐标
 
-- 正本仓库：`https://github.com/ocyang031/oc-ledger.git`（私有，分支 master）
+- 正本仓库：`<正本仓库地址>`（部署时由人给定，分支 master）
 - 本文件位置：仓库根 `ONBOARDING.md`；你克隆得到的目录即工作区根（目录名应为 `010_oc-ledger`，实际绝对路径记入回执）
 
 ## 1. 前置：git 身份与凭据（唯一需要人配合的一步）
@@ -674,14 +900,14 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 2. `DESIGN.md`（三层边界、各根文件职责与维护节奏——漏读它最容易拿工作区不存在的义务判错）
 3. `.agents/AGENTS.md`（约定体系与技能路由）
 4. `.agents/rules/multi-machine.md`（多机共享纪律 + 接入定式，正本）
-5. `HANDOFF.md`（看当前任务是否已被别的机器占用；非空且非己方时，先向人报告，不要动同一摊事，也不要覆盖它的首行登记——见第 7 节）
+5. `HANDOFF.md` 与全部 `.agents/active/ACTIVE-*.md`（HANDOFF 只有协调者可写、各机只读，ADR-0048；看派单与各机未完事项，避免动同一摊事）
 6. 本机 adapter 中你自己的段（第 4 节建好后回读确认；同机入场已有本机 adapter 的，先按第 4 节核对各段身份）
 
 ## 4. 建本机 adapter（新机）或你的段（同机新 harness）
 
 - adapter 一机一份：文件是 `.agents/adapters/<机器逻辑名>.md`（ADR-0033）。新机接入时新建该文件，头部机器层写机器逻辑名、工作区路径与机器级绑定；同机已有该文件时不新建。实例名按 multi-machine 署名规范：`<机器短名>-<执行 harness>`，两段同名合并一段；编排工具（如 orca）、worktree、会话名不进实例名。
 - 在本机 adapter 中为你的 harness 建一段，段首写明身份声明：「本段属实例 <实例名>（agent：<harness 名>）」（ADR-0030，粒度按 ADR-0033），段内逐项绑定：人格文件、工具坑文件、你自有记忆位置（写本机实际路径）。结构可参照同文件已有的段。
-- **禁止冒领**：同机 adapter 中已有他 harness 的段时，那是别人的接入约定——段声明的 harness 与你不一致，就不是你的段；不得以其名义写流水、更新 HANDOFF 首行或在共享面署名。没有你的段就按本节建段（同机入场免克隆与 README 加行，见 multi-machine「同机新 harness 入场」）。经编排工具调度、以已登记 harness 身份工作时，沿用该 harness 的段，不另建。
+- **禁止冒领**：同机 adapter 中已有他 harness 的段时，那是别人的接入约定——段声明的 harness 与你不一致，就不是你的段；不得以其名义写流水、写他实例的 ACTIVE 文件或在共享面署名。没有你的段就按本节建段（同机入场免克隆与 README 加行，见 multi-machine「同机新 harness 入场」）。经编排工具调度、以已登记 harness 身份工作时，沿用该 harness 的段，不另建。
 - 绑不上的目的地写**降级注记**：缺什么、涉及那些目的地的动作先报人，不得假装已绑定。
 
 ## 5. README 路径表加一行
@@ -691,15 +917,15 @@ mkdir -p "$ROOT/.agents/adapters" "$ROOT/.agents/config" "$ROOT/.agents/drafts" 
 
 ## 6. 技能按需另装
 
-- `.agents/skills/` 在仓库里是空的（被忽略），技能不随克隆走。本机要用的技能从 `https://github.com/ocyang031/agent-skills.git` 仓库安装（如 oc-ledger-deploy、self-improvement）。
+- `.agents/skills/` 在仓库里是空的（被忽略），技能不随克隆走。本机要用的技能从 技能事实源仓库（地址部署时由人给定）安装（如 oc-ledger-deploy、self-improvement）。
 - 未发布、装不上或本机 harness 不支持的，记入 adapter 本段降级注记，涉及那些技能的动作先报人。
 
 ## 7. 往返验证与首批提交
 
 - 在 `.agents/memory/<你的实例名>/<今天日期>.md` 写首条流水（接入记录：实例名、机器、克隆路径、HEAD，并逐项声明第 3 节入场必读六件已读完）。
-- `HANDOFF.md` 首行分两种情况：当前任务为「无」或本方任务时，按 `<日期时间> | 工具: <你的实例名> | 当前任务: 无` 更新并注明新机接入完成；被他机占用时**不覆盖首行**（那正是第 3 节要保护的占用登记），接入完成只记入你的流水与回执，HANDOFF 登记待占用结束后再补。
-- 把 adapter（建文件或建段）、README 加行、首条流水、HANDOFF 更新**一次提交并 push**。push 被拒（远端已前进）先 pull 解冲突再推：双方追加的内容都保留；**禁止强推**。
-- 至此接入完成：pull 得到、流水写得进、push 推得上、HANDOFF 可读，四项缺一不可。
+- 确认自己的 `.agents/active/ACTIVE-<实例名>.md` 存在（没有就按已有 ACTIVE 文件格式新建，owner 写本实例）；未完事项只写这里，`HANDOFF.md` 只读不写（协调者唯一写入，ADR-0048），新实例登记进 HANDOFF 索引由协调者做，接入回执中报给人转达。
+- 把 adapter（建文件或建段）、README 加行、首条流水、自己的 ACTIVE 文件**一次提交并 push**。push 被拒（远端已前进）先 pull 解冲突再推：双方追加的内容都保留；**禁止强推**。
+- 至此接入完成：pull 得到、流水写得进、push 推得上、HANDOFF 与全部 ACTIVE 可读，五项缺一不可。
 
 ## 8. 接入回执（发给人，逐项给数）
 
@@ -870,6 +1096,538 @@ if __name__ == "__main__":
     sys.exit(main())
 ```
 
+结构校验脚本与钩子随骨架一起写（ADR-0050）：`.githooks/pre-commit`（只扫暂存区知识库文件，存量违规不拦无关提交）与 `.agents/scripts/check_notes.py`（知识库机械检查与 INDEX 生成）、`check_handoff.py`、`check_active.py`（收工 push 前校验，FAIL 不推）、`build_indexes.py`（PROJECTS/REPOS 索引生成）。各机拉仓后一次性启用钩子：`git config core.hooksPath .githooks`。
+
+`.githooks/pre-commit`（照抄）：
+
+```sh
+#!/bin/sh
+# oc-ledger pre-commit: 只查暂存区知识库文件（ADR-0050），存量违规不拦无关提交。
+# 各机器一次性启用: git config core.hooksPath .githooks
+#
+# 解释器解析：优先 python3，再 python，最后 py -3。
+# 注意：部分 Windows 机器 python3/python 命中 WindowsApps 空壳，故 py -3 是可用回退。
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import sys' >/dev/null 2>&1; then
+    exec python3 .agents/scripts/check_notes.py --staged
+fi
+if command -v python >/dev/null 2>&1 && python -c 'import sys' >/dev/null 2>&1; then
+    exec python .agents/scripts/check_notes.py --staged
+fi
+exec py -3 .agents/scripts/check_notes.py --staged
+```
+
+`.agents/scripts/check_notes.py`（照抄）：
+
+```python
+#!/usr/bin/env python3
+"""Check workspace knowledge notes and optionally regenerate their index."""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path, PureWindowsPath
+from urllib.parse import unquote
+
+
+ROOT = Path(__file__).resolve().parents[2]
+CHECKS = ("frontmatter", "names", "links", "index")
+FIELDS = ("title", "tags", "status", "updated", "review_by")
+STATUSES = {"ongoing", "done", "on-hold", "todo"}
+COLUMNS = ("标题", "领域", "路径", "标签", "updated", "review_by")
+SKIP_DIRS = {"obsidian", "附件"}
+NON_NOTE_DIRS = {"Daily", "_templates"}
+INLINE_ITEM = re.compile(r'''\s*("(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^,'"\[\]]+)\s*(?:,|$)''')
+LINK = re.compile(
+    r'''(?<!\\)\[[^\]\n]*\]\(\s*(?:<([^<>\n]+)>|((?:\\[()]|\([^()\s]*\)|[^()\s<>])+))'''
+    r'''(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)'''
+)
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
+
+
+def scalar(value):
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1]:
+        if value[0] == "'":
+            return value[1:-1].replace("''", "'")
+        if value[0] == '"':
+            return re.sub(r'\\(["\\])', r"\1", value[1:-1])
+    return value
+
+
+def inline_list(value):
+    if not (value.startswith("[") and value.endswith("]")):
+        return None
+    contents = value[1:-1].strip()
+    items = []
+    while contents:
+        match = INLINE_ITEM.match(contents)
+        if not match or not match[1].strip():
+            return None
+        items.append(scalar(match[1]))
+        contents = contents[match.end():].strip()
+    return items
+
+
+def frontmatter_end(lines):
+    if lines and lines[0].strip() == "---":
+        return next((index for index in range(1, len(lines)) if lines[index].strip() == "---"), 0)
+    return 0
+
+
+def parse_frontmatter(lines, end):
+    fields = {}
+    block = None
+    for line in lines[1:end]:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        item = re.fullmatch(r"\s*-\s+(.+)", line)
+        if item and block is not None:
+            fields.setdefault(block, []).append(scalar(item[1]))
+            continue
+        block = None
+        field = re.fullmatch(r"([\w-]+):\s*(.*)", line)
+        if field:
+            key, value = field[1], field[2].strip()
+            if not value:
+                block = key
+                fields.pop(key, None)
+            else:
+                parsed = inline_list(value)
+                if key != "tags" or parsed is not None:
+                    fields[key] = scalar(value) if parsed is None else parsed
+                else:
+                    fields.pop(key, None)
+    return fields
+
+
+def check_frontmatter(lines, end, fields, report):
+    if not end:
+        report("frontmatter", 1, "缺少完整的 frontmatter")
+        return
+    positions = {line.partition(":")[0]: number for number, line in enumerate(lines[1:end], 2)}
+    for key in FIELDS:
+        line = positions.get(key, 1)
+        value = fields.get(key)
+        if key == "tags":
+            if not isinstance(value, list):
+                message = "tags 必须是列表" if key in positions else "缺少字段: tags"
+                report("frontmatter", line, message)
+        elif not isinstance(value, str) or not value:
+            report("frontmatter", line, f"缺少或无效字段: {key}")
+        elif key == "status" and value not in STATUSES:
+            report("frontmatter", line, "status 必须是 ongoing、done、on-hold 或 todo")
+        elif key in {"updated", "review_by"}:
+            try:
+                if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+                    raise ValueError
+                date.fromisoformat(value)
+            except ValueError:
+                report("frontmatter", line, f"{key} 必须是有效的 YYYY-MM-DD 日期")
+
+
+def check_links(path, lines, end, report):
+    fence = None
+    for number, line in enumerate(lines, 1):
+        if number <= end + 1 and end:
+            continue
+        marker = FENCE.match(line)
+        if fence:
+            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
+                fence = None
+            continue
+        if marker:
+            fence = marker[1]
+            continue
+        for match in LINK.finditer(INLINE_CODE.sub("", line)):
+            target = match[1] or match[2]
+            if target.lower().startswith(("https://", "http://", "mailto:", "#")):
+                continue
+            destination = unquote(re.sub(r"\\([()])", r"\1", target.split("#", 1)[0]))
+            windows_path = PureWindowsPath(destination)
+            if windows_path.drive or windows_path.root:
+                report("links", number, f"链接不是相对路径: {target}")
+            elif not (path.parent / destination).exists():
+                report("links", number, f"断链: {target}")
+
+
+def raise_walk_error(error):
+    raise error
+
+
+def scan(vault):
+    for directory, subdirs, files in os.walk(vault, onerror=raise_walk_error):
+        directory = Path(directory)
+        subdirs[:] = sorted(
+            name for name in subdirs
+            if not name.startswith(".") and name.casefold() not in SKIP_DIRS
+            and (directory / name).resolve() == directory / name
+        )
+        for name in sorted(files):
+            path = directory / name
+            if name != ".gitkeep" and not path.is_symlink():
+                yield path
+
+
+def table_row(values):
+    return "| " + " | ".join(value.replace("|", r"\|") for value in values) + " |"
+
+
+def index_sort_key(row):
+    return row[1], row[0], row[2]
+
+
+def write_index(path, rows):
+    lines = ["<!-- 本文件由 .agents/scripts/check_notes.py 生成，勿手改。 -->", "", "# 知识库索引", "",
+             table_row(COLUMNS), table_row(["---"] * len(COLUMNS))]
+    lines.extend(table_row(row) for row in sorted(rows, key=index_sort_key))
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def check_index(path, rows, report):
+    titles = {}
+    header = divider = False
+    previous = 0
+    try:
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+    except FileNotFoundError:
+        report("index", 1, "缺少 INDEX.md")
+        lines = []
+    for number, line in enumerate(lines, 1):
+        line = line.strip()
+        if not line.startswith("|"):
+            continue
+        cells = tuple(cell.strip().replace(r"\|", "|") for cell in re.split(r"(?<!\\)\|", line[1:].removesuffix("|")))
+        if len(cells) != len(COLUMNS):
+            report("index", number, "索引表必须有六列")
+        elif cells == COLUMNS:
+            header = True
+            previous = number
+        elif all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells):
+            divider |= previous == number - 1 and previous > 0
+        else:
+            titles.setdefault(cells[0], number)
+    if lines and not (header and divider):
+        report("index", 1, "缺少六列表头或分隔行: " + " | ".join(COLUMNS))
+    elif not lines and path.exists():
+        report("index", 1, "索引为空")
+    expected = {row[0] for row in rows}
+    for title in sorted(expected.difference(titles)):
+        report("index", 1, f"缺失标题: {title}")
+    for title in sorted(titles.keys() - expected):
+        report("index", titles[title], f"多余标题: {title}")
+
+
+def check_selection(value):
+    checks = {item.strip() for item in value.split(",")}
+    if not checks.issubset(CHECKS):
+        raise argparse.ArgumentTypeError("检查项必须为逗号分隔的 frontmatter,names,links,index")
+    return checks
+
+
+class ArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, f"error {self.prog}:1 {message}\n汇总：参数错误\n")
+
+
+def main():
+    parser = ArgumentParser(description="检查工作区知识库；默认全库体检，只报告不写入。")
+    parser.add_argument("--root", type=Path, default=ROOT, help="工作区根目录（默认按脚本路径推导）")
+    parser.add_argument("--vault", type=Path, help="覆盖默认知识库目录 <root>/050_Knowledge")
+    parser.add_argument("--check", type=check_selection, metavar="LIST",
+                        help="逗号分隔的检查项：frontmatter,names,links,index")
+    parser.add_argument("--all", action="store_true", help="显式运行全部检查")
+    parser.add_argument("--write-index", action="store_true", help="重新生成 INDEX.md")
+    parser.add_argument("--staged", action="store_true",
+                        help="只检查 git 暂存区内位于知识库的文件（pre-commit 用）；存量违规不拦无关提交")
+    args = parser.parse_args()
+    checks = set(CHECKS) if args.all or args.check is None else args.check
+    violations = count = 0
+
+    def report(kind, line, message):
+        nonlocal violations
+        print(f"{kind} {path.relative_to(vault).as_posix()}:{line} {message}")
+        violations += 1
+
+    vault = args.vault or args.root / "050_Knowledge"
+    path = vault
+    try:
+        vault = vault.resolve()
+        path = vault
+        index = vault / "INDEX.md"
+        need_index = args.write_index or "index" in checks
+        rows = []
+        staged = None
+        if args.staged:
+            out = subprocess.run(["git", "-C", str(args.root), "diff", "--cached", "--name-only"],
+                                 capture_output=True, text=True, check=True).stdout
+            staged = {(args.root / line).resolve() for line in out.splitlines() if line}
+            checks = checks - {"index"}
+            need_index = False
+        for path in scan(vault):
+            if staged is not None and path.resolve() not in staged:
+                continue
+            relative = path.relative_to(vault)
+            is_note = (path != index and path.name not in {"AGENTS.md", "MOC.md"}
+                       and relative.parts[0] not in NON_NOTE_DIRS)
+            if "names" in checks and (path.suffix != ".md" or path.name.startswith(".")
+                                      or re.search(r'[\s?*:"<>|]', path.name)):
+                report("names", 1, "文件名须使用 .md，不得以点开头或包含空白与 ? * : \" < > |")
+            if "names" in checks and is_note and re.search(r"-\d{8}\.md$", path.name):
+                report("names", 1, "领域笔记文件名禁止日期后缀（-YYYYMMDD）：带日期的是报告，落对应项目执行记录/，可复用结论提炼后并入现有笔记（ADR-0051）")
+            if path.suffix.lower() != ".md" or path == index:
+                continue
+            count += 1
+            need_fields = is_note and (need_index or "frontmatter" in checks)
+            if not need_fields and "links" not in checks:
+                continue
+            lines = path.read_text(encoding="utf-8-sig").splitlines()
+            end = frontmatter_end(lines)
+            if need_fields:
+                fields = parse_frontmatter(lines, end)
+                if "frontmatter" in checks:
+                    check_frontmatter(lines, end, fields, report)
+                title = fields.get("title")
+                if need_index and isinstance(title, str) and title:
+                    domain = relative.parts[0] if len(relative.parts) > 1 else "根目录"
+                    dates = tuple(fields[key] if isinstance(fields.get(key), str) else "" for key in FIELDS[-2:])
+                    rows.append((title, domain, relative.as_posix(), ", ".join(fields.get("tags", [])), *dates))
+            if "links" in checks:
+                check_links(path, lines, end, report)
+        if need_index:
+            path = index
+            if path.is_symlink():
+                raise OSError("不读写符号链接形式的 INDEX.md")
+            if args.write_index:
+                write_index(path, rows)
+            if "index" in checks:
+                check_index(path, rows, report)
+    except (OSError, UnicodeError, RuntimeError) as error:
+        print(f"error {path}:1 {error}")
+        print(f"汇总：检查未完成，已发现 {violations} 项违规")
+        return 2
+    print(f"汇总：扫描 {count} 个 Markdown 文件，发现 {violations} 项违规")
+    return int(violations > 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+`.agents/scripts/check_handoff.py`（照抄）：
+
+```python
+#!/usr/bin/env python3
+"""ADR-0048: validate HANDOFF.md structure. Coordinator-only file."""
+import re, sys
+s = open('HANDOFF.md', encoding='utf-8').read()
+fail = review = 0
+for sec in ['## 现役实例索引','## 派单与验收记录','## 常驻派单','## 堵塞']:
+    if sec not in s: print(f'[FAIL] HANDOFF 缺节 {sec}'); fail += 1
+ids = re.findall(r'^- id: (T-\S+)', s, re.M)
+if len(ids) != len(set(ids)): print('[FAIL] 任务 id 重复'); fail += 1
+for b in re.findall(r'```yaml\n(.*?)```', s, re.S):
+    if 'status: accepted' in b:
+        print('[REVIEW] accepted 任务仍在队列，协调者应移除'); review += 1
+if '## 当前任务（存量冻结' in s:
+    n = len(re.findall(r'^- \S+（\d{4}-', s, re.M))
+    print(f'[REVIEW] 存量冻结节仍在，条目约 {n}，迁移未收口'); review += 1
+print(f'check_handoff: FAIL={fail} REVIEW={review}')
+sys.exit(1 if fail else 0)
+```
+
+`.agents/scripts/check_active.py`（照抄）：
+
+```python
+#!/usr/bin/env python3
+"""ADR-0048: validate .agents/active/ACTIVE-*.md files. FAIL=structural, REVIEW=semantic/stale."""
+import re, sys, glob, datetime, os
+fail = review = 0
+today = datetime.date.today()
+for path in sorted(glob.glob('.agents/active/ACTIVE-*.md')):
+    inst = os.path.basename(path)[7:-3]
+    s = open(path, encoding='utf-8').read()
+    if f'owner: {inst}' not in s:
+        print(f'[FAIL] {path}: owner 与文件名不一致'); fail += 1
+    m = re.search(r'```yaml\n(.*?)```', s, re.S)
+    if not m:
+        print(f'[FAIL] {path}: 缺 yaml 块'); fail += 1; continue
+    body = m.group(1)
+    threads = re.findall(r'^\s*- id: (W-\S+)', body, re.M)
+    # count thread entries (under threads:) approx by id W-
+    if len(threads) > 3:
+        print(f'[FAIL] {path}: 未完线程 {len(threads)} 条 > 3'); fail += 1
+    for st in re.findall(r'status: (\S+)', body):
+        if st not in ('active','waiting','blocked'):
+            print(f'[FAIL] {path}: 非法 status {st}'); fail += 1
+    for d in re.findall(r'updated: (\d{4}-\d{2}-\d{2})', body):
+        age = (today - datetime.date.fromisoformat(d)).days
+        if age > 14: print(f'[REVIEW] {path}: 条目 {age} 天未更新，expired'); review += 1
+        elif age > 7: print(f'[REVIEW] {path}: 条目 {age} 天未更新，stale'); review += 1
+    if 'completed' in body:
+        print(f'[REVIEW] {path}: 出现 completed，完成记录应进流水'); review += 1
+print(f'check_active: FAIL={fail} REVIEW={review}')
+sys.exit(1 if fail else 0)
+```
+
+`.agents/scripts/build_indexes.py`（照抄）：
+
+```python
+#!/usr/bin/env python3
+"""Generate 100_Works/PROJECTS.md and 400_Code/REPOS.md (ADR-0032).
+
+Scans project shells (Project.md frontmatter) and repo lineage files
+(400_Code/<repo>/LINEAGE.md). Indexes are generated, never hand-edited.
+Run from anywhere; paths resolve relative to the workspace root
+(the parent of .agents/).
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+WORKS = os.path.join(ROOT, "100_Works")
+CODE = os.path.join(ROOT, "400_Code")
+
+HEADER = "<!-- 本文件由 .agents/scripts/build_indexes.py 扫描生成，勿手改。 -->\n"
+
+
+def parse_frontmatter(path):
+    """Minimal frontmatter reader: key: value lines between --- fences."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read(4096)
+    except OSError:
+        return {}
+    m = re.match(r"^---\n(.*?)\n---", text, re.S)
+    if not m:
+        return {}
+    out = {}
+    for line in m.group(1).splitlines():
+        if ":" in line:
+            k, v = line.split(":", 1)
+            out[k.strip()] = v.strip().strip('"').strip("'")
+    return out
+
+
+def parse_lineage(path):
+    """Read 仓名/父项目/远程 from a LINEAGE.md and count iteration rows."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return None
+    info = {"parent": "", "remote": "", "iterations": 0, "detached": False}
+    for line in text.splitlines():
+        m = re.match(r"^[-*]?\s*父项目[:：]\s*(.+)$", line)
+        if m:
+            info["parent"] = m.group(1).strip()
+        m = re.match(r"^[-*]?\s*远程[:：]\s*(.+)$", line)
+        if m:
+            info["remote"] = m.group(1).strip()
+        if re.match(r"^\|\s*\d+\s*\|", line):
+            info["iterations"] += 1
+        if "已脱离" in line:
+            info["detached"] = True
+    return info
+
+
+def scan_projects():
+    active, archived = [], []
+    if os.path.isdir(WORKS):
+        for name in sorted(os.listdir(WORKS)):
+            pdir = os.path.join(WORKS, name)
+            pm = os.path.join(pdir, "Project.md")
+            if os.path.isdir(pdir) and name != "_archive" and os.path.isfile(pm):
+                fm = parse_frontmatter(pm)
+                active.append((name, fm, os.path.isfile(os.path.join(pdir, "MANIFEST.sha256"))))
+        arch_root = os.path.join(WORKS, "_archive")
+        if os.path.isdir(arch_root):
+            for year in sorted(os.listdir(arch_root)):
+                ydir = os.path.join(arch_root, year)
+                if not os.path.isdir(ydir):
+                    continue
+                for name in sorted(os.listdir(ydir)):
+                    pdir = os.path.join(ydir, name)
+                    pm = os.path.join(pdir, "Project.md")
+                    if os.path.isdir(pdir) and os.path.isfile(pm):
+                        fm = parse_frontmatter(pm)
+                        archived.append((year + "/" + name, fm, os.path.isfile(os.path.join(pdir, "MANIFEST.sha256"))))
+    return active, archived
+
+
+def project_rows(items):
+    rows = []
+    for name, fm, has_manifest in items:
+        rows.append("| {} | {} | {} | {} | {} |".format(
+            fm.get("name", name),
+            fm.get("status", "未登记"),
+            fm.get("type", "未登记"),
+            fm.get("host", "未登记"),
+            "有" if has_manifest else "无",
+        ))
+    return rows
+
+
+def write_projects():
+    active, archived = scan_projects()
+    lines = [HEADER, "# 项目索引", ""]
+    lines += ["## 活跃项目", "", "| 项目 | 状态 | 类型 | 托管 | 清单 |", "| --- | --- | --- | --- | --- |"]
+    lines += project_rows(active) or ["| （无） | | | | |"]
+    lines += ["", "## 已归档", "", "| 项目 | 状态 | 类型 | 托管 | 清单 |", "| --- | --- | --- | --- | --- |"]
+    lines += project_rows(archived) or ["| （无） | | | | |"]
+    lines.append("")
+    path = os.path.join(WORKS, "PROJECTS.md")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    return len(active), len(archived)
+
+
+def write_repos():
+    rows = []
+    count = 0
+    if os.path.isdir(CODE):
+        for name in sorted(os.listdir(CODE)):
+            rdir = os.path.join(CODE, name)
+            if not os.path.isdir(rdir) or name.startswith("."):
+                continue
+            count += 1
+            lin = os.path.join(rdir, "LINEAGE.md")
+            if not os.path.isfile(lin):
+                rows.append("| {} | 未登记 | | | |".format(name))
+                continue
+            info = parse_lineage(lin) or {"parent": "", "remote": "", "iterations": 0, "detached": False}
+            remote = info["remote"]
+            if not remote or remote in ("无", "none", "-"):
+                remote = "无远程"
+            status = "已脱离" if info["detached"] else "在 400"
+            rows.append("| {} | {} | {} | {} | {} |".format(
+                name, info["parent"] or "未登记", remote, info["iterations"], status))
+    lines = [HEADER, "# 代码仓库索引（400_Code 户籍）", "",
+             "| 仓库 | 父项目 | 远程 | 迭代次数 | 状态 |",
+             "| --- | --- | --- | --- | --- |"]
+    lines += rows or ["| （无） | | | | |"]
+    lines.append("")
+    path = os.path.join(CODE, "REPOS.md")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    return count
+
+
+def main():
+    a, r = write_projects()
+    c = write_repos()
+    print("PROJECTS.md: {} active, {} archived; REPOS.md: {} repos".format(a, r, c))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
 ## 根仓库配置
 
 根仓库管内核、文档和清单。`400_Code/` 整体忽略，代码仓保持独立，各仓 remote 与来历记在仓根 `LINEAGE.md`，索引由脚本生成 `400_Code/REPOS.md`。
@@ -879,19 +1637,25 @@ cd "$ROOT"
 git init
 git config user.name "<姓名>"
 git config user.email "<邮箱>"
+git config core.hooksPath .githooks
 ```
 
-先查机器已有的全局 git 身份，有就不用重设，没有就问人要，不要编造。已存在 git 目录时不重新初始化，已设置本地身份时不覆盖。
+先查机器已有的全局 git 身份，有就不用重设，没有就问人要，不要编造。已存在 git 目录时不重新初始化，已设置本地身份时不覆盖。`core.hooksPath .githooks` 每台机器都要一次性设置（新机接入同此，ADR-0050），已设置则核对一致。
 
 `.gitignore` 内容（照抄，不增不减；后续追加需记入决策记录（`900_ADR/`））：
 
 ```gitignore
 400_Code/*
 !400_Code/.gitkeep
+# 400_Code：仓库本体忽略，REPOS.md 索引为例外（ADR-0032）
+!400_Code/REPOS.md
 .agents/drafts/*
 !.agents/drafts/.gitkeep
 .agents/skills/*
 !.agents/skills/.gitkeep
+# 宿主工具的项目技能链接目录（如 .claude/skills 指向 .agents/skills 的 junction）：
+# 不忽略则 git add -A 会把技能内容经链接展开进根仓
+.claude/
 .artifacts/
 000_Inbox/*
 !000_Inbox/010_Downloads/
@@ -900,13 +1664,20 @@ git config user.email "<邮箱>"
 !000_Inbox/imported/
 000_Inbox/imported/*
 !000_Inbox/imported/.gitkeep
+__pycache__/
+050_Knowledge/Obsidian/
+.agents/learnings/*
+!.agents/learnings/.gitkeep
+# 100_Works（ADR-0032）：项目正文不进根仓；壳（项目内全部 .md 文本）、各项目
+# MANIFEST.sha256、项目自带 .gitignore 与 PROJECTS.md 索引为例外；
+# 独立代码仓由各项目自带 .gitignore 整目录排除（含仓内 .md，ADR-0047），_archive 同口径
 100_Works/**
 !100_Works/**/
 !100_Works/**/*.md
 !100_Works/**/MANIFEST.sha256
 !100_Works/**/.gitignore
-!400_Code/REPOS.md
-__pycache__/
+# scratch/：工作区根下的一次性中间产物目录，不入根仓
+scratch/
 ```
 
 忽略口径说明：运行时目录改用「忽略内容（`/*`）加 `.gitkeep` 否定例外」的写法，目录内容仍整体忽略，只有占位文件进版本控制（见「建目录」一节的空目录占位清单）；`.artifacts/` 保持目录级忽略，其 `index.json` 靠首次提交时 `git add -f` 强制加入；`100_Works/` 用「整体忽略 + 目录放行 + 壳例外」写法：项目正文不进根仓，项目内全部 `.md` 文本（壳）、各项目 `MANIFEST.sha256` 与项目自带 `.gitignore` 进根仓，代码子目录由项目自带 `.gitignore` 排除。
@@ -953,7 +1724,7 @@ git commit -m "chore: create workspace skeleton"
 
 ## 接入约定模板
 
-每个要接入的 agent 工具，在 `.agents/adapters/<工具名>.md` 写一份接入约定，含四条：启动读 `AGENTS.md`；读 `MEMORY.md` 与最近 7 天流水；按任务路由加载 `.agents/rules/`；结束写当日流水并覆盖更新 `HANDOFF.md`。再加一条本工具的实际写法：它怎么读文件、记忆落在哪、写操作走什么路径。写不出的先空着，标注待真实接入后确认，不编造。
+每个要接入的 agent 工具，在本机 adapter `.agents/adapters/<机器逻辑名>.md` 内为其 harness 建段（ADR-0033，段首身份声明），含四条：启动读 `AGENTS.md`、`HANDOFF.md` 与全部 `.agents/active/ACTIVE-*.md`；读 `MEMORY.md` 与最近 7 天流水；按任务路由加载 `.agents/rules/`；结束写当日流水并更新自己的 ACTIVE 文件（`HANDOFF.md` 只有协调者可写，ADR-0048）。再加一条本工具的实际写法：它怎么读文件、记忆落在哪、写操作走什么路径。写不出的先空着，标注待真实接入后确认，不编造。
 
 ## 决策记录（ADR）
 

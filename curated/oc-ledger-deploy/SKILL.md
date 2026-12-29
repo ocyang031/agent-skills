@@ -61,7 +61,9 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 
 - 确认目标位置是否已有骨架，已有 AGENTS.md 与分区目录时只核对与补齐，不重建，不覆盖已有文件。
 
-- 确认机器上是否已有知识库在别处，已有时不搬动它，知识库在收口目录内的正式位置是 050_Knowledge 下的 Obsidian 目录，搬入知识库需要单独指令。
+- 确认机器上是否已有知识库在别处，已有时不搬动它；知识库在收口目录内的正式位置是 `050_Knowledge/`（新库，写入闸门见其 `AGENTS.md`），`050_Knowledge/Obsidian/` 是旧库位置、只建空目录，搬入知识库需要单独指令。
+
+- 确认协调者实例（`HANDOFF.md` 唯一写入者，ADR-0048），默认首个接入实例；确认归属前缀（个人/工作）与本体镜像落点（ADR-0039），写进对应模板占位。
 
 - 确认是否存在大小写不同的同名目录，已存在时不擅自改名，先问人。
 
@@ -77,7 +79,7 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 
 ### 阶段 1 建目录
 
-- 按 references/templates.md 中的目录树与编号规则建目录，050_Knowledge 下的 Obsidian 目录只建空目录，不搬入知识库。
+- 按 references/templates.md 中的目录树与编号规则建目录（含 `.agents/active/`、`.githooks/`、`050_Knowledge/` 骨架）；`050_Knowledge/Obsidian/` 旧库只建空目录，不搬入知识库；领域目录不预建。
 
 - 部署产生的每个空目录放一个 `.gitkeep` 占位（含被根仓库忽略的运行时目录，其 `.gitkeep` 在 `.gitignore` 里开否定例外），使骨架可经 git 克隆完整复现，清单与口径见 references/templates.md「建目录」一节。
 
@@ -85,19 +87,19 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 
 ### 阶段 2 写根文件
 
-- 按 references/templates.md 写六个根文件，AGENTS.md 写最小内核，敏感区限制、删除确认与授权要求必须常驻，不得降级。
+- 按 references/templates.md 写根文件（AGENTS.md、MEMORY.md、HANDOFF.md、CONTEXT.md、DESIGN.md、README.md、ONBOARDING.md）与 `.agents/AGENTS.md` 约定骨架、`050_Knowledge/AGENTS.md` 知识库契约和 `INDEX.md` 占位、首个实例的 `.agents/active/ACTIVE-<实例名>.md`；AGENTS.md 写最小内核，敏感区限制、删除确认与授权要求必须常驻，不得降级。
 
 - CONTEXT.md 按 references/glossary.md 誊抄，标题写 CONTEXT.md，分组降为二级标题，导语中的本节改成本文件，节号指向本 skill 原文。
 
 - 已存在的文件不覆盖，只补齐缺失的部分。
 
-- 同时写 `.agents/rules/decision-records.md`、`.agents/rules/rule-design.md`、`.agents/rules/memory-system.md`、`.agents/rules/draft-review.md` 、`.agents/rules/multi-machine.md` 与 `.agents/rules/probe.md` 六份首批规则模块（模板见 references/templates.md），AGENTS.md 任务路由中的对应行随模板一起写入。
+- 同时写八份首批规则模块：`.agents/rules/decision-records.md`、`rule-design.md`、`memory-system.md`、`draft-review.md`、`multi-machine.md`、`probe.md`、`projects.md`、`output-routing.md`（模板见 references/templates.md），AGENTS.md 任务路由中的对应行随模板一起写入。
 
-- 同时写 `.agents/scripts/extract.py` 抽取脚本（模板见 references/templates.md），供阶段 6 调用。
+- 同时写脚本与钩子：`.agents/scripts/extract.py`（供阶段 6 调用）、`check_notes.py`、`check_handoff.py`、`check_active.py`、`build_indexes.py` 与 `.githooks/pre-commit`（模板见 references/templates.md，ADR-0050）。
 
 ### 阶段 3 建根版本控制仓库
 
-- 按 references/templates.md 建仓库，写入 gitignore、editorconfig 与 gitattributes，编码配置只作用于根仓库，不复制到子仓。
+- 按 references/templates.md 建仓库，写入 gitignore、editorconfig 与 gitattributes，编码配置只作用于根仓库，不复制到子仓；一次性启用结构校验钩子 `git config core.hooksPath .githooks`（每台机器都要设，ADR-0050）。
 
 - 产物索引是忽略例外，提交前强制加入一次，之后作为已跟踪文件正常提交。
 
@@ -107,7 +109,7 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 
 ### 阶段 4 写接入约定
 
-- 每个要接入的工具在 adapters 目录下写一份接入约定，含四条固定内容加一条本工具实际写法，写不出的先空着并标注待真实接入后确认，不编造。
+- 每个要接入的工具在本机 adapter（`.agents/adapters/<机器逻辑名>.md`）内建段写接入约定（ADR-0033，段首身份声明），含四条固定内容加一条本工具实际写法，并为该实例建 `.agents/active/ACTIVE-<实例名>.md`；写不出的先空着并标注待真实接入后确认，不编造。
 
 ### 阶段 5 部署 skill
 
@@ -129,7 +131,7 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 
 - 按 references/acceptance.md 逐条验收，全绿才算完成。
 
-- 验收通过后写当日流水，账本覆盖更新为当前任务无、队列空，并提交根仓库。
+- 验收通过后写当日流水，更新自己的 ACTIVE 文件（无未完线程），`HANDOFF.md` 由协调者登记现役实例索引，并提交根仓库。
 
 ## 部署后的规则来源
 
@@ -143,7 +145,7 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 
 - 决策记录用 ADR：一条决定一个文件，存于部署好的工作区内的 `900_ADR/`，文件名从 0001 顺序编号，格式见 references/templates.md 的“决策记录（ADR）”一节。只追加，不修改已有条目；决定变更时写新 ADR 并标注旧的被取代。决策记录放在工作区内而不放在本 skill 里，这样本 skill 保持通用可复用，各次部署的裁定互不干扰。
 
-- 知识库规则文件的自我定位修改必须等根规则文件到位后一并执行，上级文件不存在时不得提前修改，否则会制造悬空引用。
+- 知识库契约（`050_Knowledge/AGENTS.md`）的自我定位修改必须等根规则文件到位后一并执行，上级文件不存在时不得提前修改，否则会制造悬空引用。
 
 ## 变更记录
 
@@ -177,3 +179,4 @@ description: 部署 010_oc-ledger 个人工作区收口目录首次落地，从�
 - 1.23.2，2026-12-01，时序纠正（主人指出）：晋升可在立项后、归档前任何时点发生，只改代码身份（成为 git 仓库、仍留在项目内）；迁出只发生在归档时（已晋升仓迁出到 400，未晋升随项目归档），迭代迁入的仓在其承接项目归档时迁回。projects 块已按此改正（templates 与方案同步）。
 - 1.24.0，2026-12-01，adapter 粒度改革（ADR-0033）：adapter 一机一份（文件名为机器逻辑名，内分机器层与 harness 段、段首声明行）；实例键锁死为机器 × 执行 harness（编排工具、worktree、会话名不进键）；增代行条款（代建段/代立流水目录须有证据、披露、标注来源、不改史，待本人追认）。multi-machine 与 ONBOARDING 两块已按此同步（templates 与方案）。
 - 1.24.1，2026-12-04，decision-records 补撞号处置（主人定，不立新 ADR）：两实例同取一号时已推送方胜、后来者五步改号（停机、拉取取下一空号、自家文件改名、修自家改动集内全部旧号引用、复核编号连续无重复后再推）；写入前核对须同时查文件名与编号。decision-records 块已同步（templates 与方案）。
+- 1.25.0，2026-12-29，治理同步（1.24.1 后 ADR-0034 至 0052 与 12-25 推送通道变更）：根 AGENTS/ONBOARDING 模板与现行事实源对齐（HANDOFF 协调者唯一写入与 ACTIVE 各写自己 ADR-0048、知识库写入闸门 ADR-0051）；multi-machine 模板同步（快照推送例外 ADR-0042 退役、改直推 master；周复核单点与回执 ADR-0034）；projects 模板同步（本体登记 ADR-0039、Drive 本体镜像、独立代码仓整仓排除 ADR-0047、立项审计自动化 ADR-0050、执行记录归口 ADR-0052）；新增 output-routing 为第八份首批规则模块；draft-review 晋升目标扩为五处含知识库（ADR-0051）；知识库口径改正（新库 `050_Knowledge/` + 契约模板，`Obsidian/` 为旧库只建空目录且忽略，ADR-0035/0038/0051）；骨架新增 `.agents/active/`、`.githooks/pre-commit` 与 check_notes/check_handoff/check_active/build_indexes 脚本模板、`.agents/AGENTS.md` 约定骨架、HANDOFF/ACTIVE 新模板；gitignore 与现行口径对齐（REPOS 例外、旧库与 learnings 忽略、scratch）；operating-rules 与 acceptance 同步。机器相关值（仓库地址、协调者、归属前缀、镜像根）参数化。
